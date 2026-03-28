@@ -10,11 +10,15 @@ class CelebAGenerator(Sequence):
         self.img_dir = img_dir
         self.batch_size = batch_size
 
-        df = pd.read_csv(attr_path, sep="\s+", skiprows=1)
-        self.df = df.reset_index()
+        df = pd.read_csv(attr_path)
+        
+        if "image_id" in df.columns:
+            self.images = df["image_id"].values
+        else:
+            self.df = df.reset_index()
+            self.images = self.df["index"].values
 
-        self.images = self.df["index"].values
-        self.labels = self.df["Smiling"].values
+        self.labels = df["Smiling"].values
 
     def __len__(self):
         return len(self.images) // self.batch_size
