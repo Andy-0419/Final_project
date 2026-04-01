@@ -6,18 +6,23 @@ from tensorflow.keras.utils import Sequence
 from tensorflow.keras.preprocessing.image import load_img, img_to_array
 
 class CelebAGenerator(Sequence):
-    def __init__(self, img_dir, attr_path, batch_size=32):
+    def __init__(self, img_dir, attr_path, partition_path, mode="train",  batch_size=32):
         self.img_dir = img_dir
         self.batch_size = batch_size
 
-        df = pd.read_csv(attr_path)
-        
-        if "image_id" in df.columns:
-            self.images = df["image_id"].values
-        else:
-            self.df = df.reset_index()
-            self.images = self.df["index"].values
+        attr_df = pd.read_csv(attr_path)
+        part_df = pd.read_csv(partition_path)
 
+        df = pd.merge(attr_df, part_df, on="image_id")
+        
+        if mode == "train":
+            df = df[df["partition"] == 0]
+        elif mode == "val":
+            df = df[df["partition"] == 1]
+        elif mode == "test":
+            df = df[df["partition"] == 2]
+
+        self.images = df["image_id"].values
         self.labels = df["Smiling"].values
 
     def __len__(self):
