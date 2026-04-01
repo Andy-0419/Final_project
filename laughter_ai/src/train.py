@@ -32,7 +32,7 @@ def train():
     model.fit(
         train_gen,
         validation_data=val_gen,
-        epochs=5
+        epochs=8
     )
 
     loss, acc = model.evaluate(test_gen)

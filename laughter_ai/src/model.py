@@ -8,7 +8,11 @@ def build_model():
         input_shape=(224, 224, 3)
     )
 
-    base_model.trainable = False
+    for layer in base_model.layers[:-30]:
+        layer.trainable = False
+    
+    for layer in base_model.layers[-30:]:
+        layer.trainable = True
 
     x = base_model.output
     x = layers.GlobalAveragePooling2D()(x)
@@ -18,7 +22,7 @@ def build_model():
     model = models.Model(inputs=base_model.input, outputs=output)
 
     model.compile(
-        optimizer="adam",
+        optimizer=tf.keras.optimizers.Adam(1e-5),
         loss="binary_crossentropy",
         metrics=["accuracy"]
     )
