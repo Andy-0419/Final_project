@@ -6,7 +6,7 @@ from model import build_model
 
 def train():
     train_gen = CelebAGenerator(
-        img_dir="/content/img_align_celeba",
+        img_dir="/content/img_align_celeba/img_align_celeba",
         attr_path="/content/list_attr_celeba.csv",
         batch_size=64
     )
