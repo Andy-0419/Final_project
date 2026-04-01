@@ -1,3 +1,4 @@
+import tensorflow as tf
 from tensorflow.keras.applications import ResNet50
 from tensorflow.keras import layers, models
 
