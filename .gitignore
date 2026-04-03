@@ -1,0 +1,42 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# TensorFlow / Keras model files
+*.h5
+*.hdf5
+*.ckpt
+
+# PyTorch (혹시 나중 대비)
+*.pt
+*.pth
+
+# Logs
+*.log
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# VSCode
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment / virtual env
+venv/
+.venv/
+
+# Dataset (용량 큰 파일)
+data/
+datasets/
+img_align_celeba/
+
+# Model weights 저장 폴더
+models/
+
+# Temporary files
+*.tmp
+*.temp
