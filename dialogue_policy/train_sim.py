@@ -1,23 +1,25 @@
 
 from dialogue_policy.env.user_simulator import UserSimulator
-from dialogue_policy.agent.bandit import EpsilonGreedyBandit
+from dialogue_policy.agent.bandit import EpsilonGreedyBandit, ContextualBandit
 from dialogue_policy.config.actions import ACTIONS
 
 def train(num_episodes=200):
 
     env = UserSimulator()
-    agent = EpsilonGreedyBandit(ACTIONS)
+    agent = ContextualBandit(ACTIONS)
 
     for episode in range(num_episodes):
         env.reset()
         total_reward = 0
 
         for step in range(10):
-            action = agent.select_action()
+            context = env.get_context()
+            
+            action = agent.select_action(context)
 
             reward, prob = env.step(action)
 
-            agent.update(action, reward)
+            agent.update(context, action, reward)
 
             total_reward += reward
 
