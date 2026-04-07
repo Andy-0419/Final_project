@@ -1,7 +1,10 @@
 
 ACTIONS = [
     "empathy",
-    "question",
-    "joke",
-    "story"
+    "ask_open",
+    "light_joke",
+    "validate",
+    "deep_listen",
+    "reframe"
+    #"story"
 ]

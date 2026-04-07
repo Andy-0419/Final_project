@@ -5,46 +5,116 @@ class UserSimulator:
         self.reset()
 
     def reset(self):
-        self.mood = np.random.uniform(-0.5, 0.5)               # -1 < < 1
+        self.emotion = np.random.choice(["sadness", "anxiety", "neutral", "positive"])
+        self.intensity = np.random.choice(["low", "high"])
+        self.engagement = np.random.choice(["low", "high"])
+
         self.trust = 0.5                                       #  0 < < 1
+
+        self.mood_score = self._emotion_to_score(self.emotion, self.intensity)
+        self.prev_mood_score = self.mood_score
+        self.prev_engagement_value = self._engagement_value()
+
+    def _emotion_to_score(self, emotion, intensity):
+        if emotion == "sadness":
+            return -0.7 if intensity == "high" else -0.4
+        elif emotion == "anxiety":
+            return -0.6 if intensity == "high" else -0.3
+        elif emotion == "neutral":
+            return 0.0
+        elif emotion == "positive":
+            return 0.5 if intensity == "low" else 0.8
+        return 0.0
+    
+    def _engagement_value(self):
+        return 1.0 if self.engagement == "high" else 0.0
+    
+    def _update_discrete_state(self):
+        if self.mood_score < -0.45:
+            self.emotion = np.random.choice(["sadness", "anxiety"], p=[0.6, 0.4])
+            self.intensity = "high"
+        elif self.mood_score < -0.1:
+            self.emotion = np.random.choice(["sadness", "anxiety"], p=[0.5, 0.5])
+            self.intensity = "low"
+        elif self.mood_score < 0.35:
+            self.emotion = "neutral"
+            self.intensity = "low"
+        elif self.mood_score < 0.7:
+            self.emotion = "positive"
+            self.intensity = "low"
+        else:
+            self.emotion = "positive"
+            self.intensity = "high"
+
+        if self.trust + 0.3 * self.mood_score > 0.55:
+            self.engagement = "high"
+        else:
+            self.engagement = "low"
+
     
     def step(self, action):
-        self.mood *= 0.95
+        self.prev_mood_score = self.mood_score
+        self.prev_engagement_value = self._engagement_value()
+
+        self.mood *= 0.97
 
         if action == "empathy":
-            self.mood += 0.1
-            self.trust += 0.1
-        
-        elif action == "question":
-            self.mood += 0.05
-        
-        elif action == "joke":
-            if self.mood > 0.3:
-                self.mood += 0.2
+            if self.emotion in ["sadness", "anxiety"]:
+                self.mood_score += 0.14
+                self.trust += 0.10
             else:
-                self.mood -= 0.2
+                self.mood_score += 0.03
+                self.trust += 0.05
         
-        elif action == "story":
-            self.mood += 0.08
+        elif action == "ask_open":
+            self.mood_score += 0.05
+            self.trust += 0.04
+        
+        elif action == "validate":
+            if self.emotion in ["sadness", "anxiety"]:
+                self.mood_score += 0.12
+                self.trust += 0.08
+            else:
+                self.mood += 0.04
+                self.trust += 0.03
+        
+        elif action == "deep_listen":
+            if self.engagement == "low":
+                self.trust += 0.12
+                self.mood_score += 0.06
+            else:
+                self.trust += 0.08
+                self.mood_score += 0.05
+        
+        elif action == "reframe":
+            if self.trust > 0.45 and self.emotion != "anxiety":
+                self.mood_score += 0.13
+            else:
+                self.mood_score -= 0.06
+        
+        elif action == "light_joke":
+            if self.mood_score > 0.15 and self.trust > 0.45:
+                self.mood_score += 0.18
+            else:
+                self.mood_score -= 0.12
+            
 
-        self.mood = np.clip(self.mood, -1, 1)
-        self.trust = np.clip(self.trust, 0, 1)
+        self.mood_score = np.clip(self.mood_score, -1.0, 1.0)
+        self.trust = np.clip(self.trust, 0.0, 1.0)
 
-        smile_prob = 1 / (1 + np.exp(-3 * self.mood))
+        self._update_discrete_state()
 
-        if smile_prob > 0.8:
-            reward = 1
-        elif smile_prob < 0.3:
-            reward = -1
-        else:
-            reward = 0
+        smile_prob = 1 / (1 + np.exp(-3 * self.mood_score))
+        engagement_now = self._engagement_value()
+
+        mood_delta = self.mood_score - self.prev_mood_score
+        engagement_delta = engagement_now - self.prev_engagement_value
+
+        reward = (
+            1.5 * mood_delta + 0.3 * engagement_delta + 0.8 * max(0.0, smile_prob - 0.5)
+        )
 
         return reward, smile_prob
     
     def get_context(self):
-        if self.mood < -0.2:
-            return "negative"
-        elif self.mood > 0.2:
-            return "positive"
-        else:
-            return "neutral"
+        return f"{self.emotion}_{self.intensity}_{self.engagement}"

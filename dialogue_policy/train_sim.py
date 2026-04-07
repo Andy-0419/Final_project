@@ -24,8 +24,10 @@ def train(num_episodes=200):
             total_reward += reward
 
         if episode % 10 == 0:
-            print(f"[Episode {episode}] total_reward={total_reward}")
-            print("Q-values:", agent.q_values)
+            print(f"[Episode {episode}] total_reward={total_reward:.3f}")
+            for ctx, values in agent.q_values.items():
+                print(ctx, values)
+            print("_" * 50)
 
 if __name__ == "__main__":
     train()
