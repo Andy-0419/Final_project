@@ -56,7 +56,17 @@ class UserSimulator:
         self.prev_mood_score = self.mood_score
         self.prev_engagement_value = self._engagement_value()
 
-        self.mood *= 0.97
+        if self.emotion in ["sadness", "anxiety"]:
+            decay = 0.995
+        elif self.emotion == "neutral":
+            decay = 0.99
+        else:
+            decay = 0.98
+        
+        baseline = 0.0
+
+        self.mood_score = self.mood_score * decay + (1 - decay) * baseline    # 감정의 평균 회귀. 상태에 따라 회귀 속도 차이 존재.
+        
 
         if action == "empathy":
             if self.emotion in ["sadness", "anxiety"]:
@@ -75,7 +85,7 @@ class UserSimulator:
                 self.mood_score += 0.12
                 self.trust += 0.08
             else:
-                self.mood += 0.04
+                self.mood_score += 0.04
                 self.trust += 0.03
         
         elif action == "deep_listen":
@@ -110,9 +120,14 @@ class UserSimulator:
         mood_delta = self.mood_score - self.prev_mood_score
         engagement_delta = engagement_now - self.prev_engagement_value
 
+        
+        
         reward = (
-            1.5 * mood_delta + 0.3 * engagement_delta + 0.8 * max(0.0, smile_prob - 0.5)
+            2.0 * mood_delta + 0.5 * engagement_delta + 0.5 * max(0.0, smile_prob - 0.3)
         )
+
+        if self.mood_score < -0.5:
+            reward += 0.3 * max(0, mood_delta)
 
         return reward, smile_prob
     
