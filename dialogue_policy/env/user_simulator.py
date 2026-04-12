@@ -30,27 +30,39 @@ class UserSimulator:
         return 1.0 if self.engagement == "high" else 0.0
     
     def _update_discrete_state(self):
-        if self.mood_score < -0.45:
-            self.emotion = np.random.choice(["sadness", "anxiety"], p=[0.6, 0.4])
-            self.intensity = "high"
-        elif self.mood_score < -0.1:
-            self.emotion = np.random.choice(["sadness", "anxiety"], p=[0.5, 0.5])
-            self.intensity = "low"
-        elif self.mood_score < 0.35:
-            self.emotion = "neutral"
-            self.intensity = "low"
-        elif self.mood_score < 0.7:
-            self.emotion = "positive"
-            self.intensity = "low"
-        else:
-            self.emotion = "positive"
-            self.intensity = "high"
 
-        if self.trust + 0.3 * self.mood_score > 0.55:
-            self.engagement = "high"
-        else:
-            self.engagement = "low"
+        if self.emotion in ["sadness", "anxiety"]:
 
+            if self.mood_score < -0.45:
+                self.intensity = "high"
+            elif self.mood_score < -0.1:
+                self.intensity = "low"
+            else:
+                self.emotion = "neutral"
+                self.intensity = "low"
+        
+        elif self.emotion == "neutral":
+
+            if self.mood_score < -0.1:
+                self.emotion = np.random.choice(["sadness", "anxiety"])     # 감정 분류가 적어 어거지로 맞춘 상태
+                self.intensity = "low"
+            
+            elif self.mood_score > 0.35:
+                self.emotion = "positive"
+                self.intensity = "low"
+        
+        elif self.emotion == "positive":
+
+            if self.mood_score > 0.7:
+                self.intensity = "high"
+            
+            elif self.mood_score < 0.35:
+                self.emotion = "neutral"
+                self.intensity = "low"
+        
+        score = self.trust + 0.3 * self.mood_score
+        prob = 1 / (1 + np.exp(-5 * (score - 0.55)))
+        self.engagement = "high" if np.random.rand() < prob else "low"   # 참여도를 신뢰도와 기분에 따른 점수에 기반한 확률로 계산
     
     def step(self, action):
         self.prev_mood_score = self.mood_score
