@@ -5,3 +5,4 @@ numpy
 opencv-python
 scikit-learn
 tqdm
+pip install openai

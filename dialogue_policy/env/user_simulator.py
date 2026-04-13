@@ -135,11 +135,19 @@ class UserSimulator:
         
         
         reward = (
-            2.0 * mood_delta + 0.5 * engagement_delta + 0.5 * max(0.0, smile_prob - 0.3)
+            2.0 * mood_delta 
+            + 0.5 * engagement_delta 
+            + 0.5 * max(0.0, smile_prob - 0.3)
         )
 
-        if self.mood_score < -0.5:
-            reward += 0.3 * max(0, mood_delta)
+        if self.prev_engagement_value == 1.0 and engagement_now == 1.0:             # 참여도 유지
+            reward += 0.1
+        
+        if engagement_delta > 0:                                                    # 참여도 상승
+            reward += 0.3
+        
+        if self.prev_mood_score < -0.4 and engagement_now == 1.0 and self.prev_engagement_value == 1.0:                   # 부정적 감정 상태에서 참여도 유지  / 1 번 정책과 겹치기에 추가 고민 필요
+            reward += 0.2
 
         return reward, smile_prob
     

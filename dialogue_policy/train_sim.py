@@ -2,6 +2,7 @@
 from dialogue_policy.env.user_simulator import UserSimulator
 from dialogue_policy.agent.bandit import EpsilonGreedyBandit, ContextualBandit
 from dialogue_policy.config.actions import ACTIONS
+from llm_client import generate_response
 
 def train(num_episodes=200):
 
@@ -17,6 +18,9 @@ def train(num_episodes=200):
             
             action = agent.select_action(context)
 
+            #response = generate_response(action, context)
+            #print(f"[BOT]: {response}")
+
             reward, prob = env.step(action)
 
             agent.update(context, action, reward)
@@ -29,5 +33,29 @@ def train(num_episodes=200):
                 print(ctx, values)
             print("_" * 50)
 
+
+# 자연어 생성 테스트
+def run_test():
+    env = UserSimulator()
+    agent = ContextualBandit(ACTIONS)
+
+    env.reset()
+
+    for step in range(5):
+        context = env.get_context()
+        action = agent.select_action(context)
+        
+        response = generate_response(action, context)
+
+        print(f"\n[STATE] {context}")
+        print(f"[ACTION] {action}")
+        print(f"[BOT] {response}")
+
+        reward, prob = env.step(action)
+        agent.update(context, action, reward)
+
+        print(f"[REWARD] {reward:.3f} | smile_prob={prob:.3f}")
+
 if __name__ == "__main__":
-    train()
+    #train()
+    run_test()
