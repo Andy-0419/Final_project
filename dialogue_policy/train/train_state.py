@@ -1,7 +1,7 @@
 import numpy as np
-from models.full_model import build_full_model
+from dialogue_policy.models.full_model import build_full_model
 from dialogue_policy.config.actions import ACTIONS
-from data.dataset_builder import build_dataset
+from dialogue_policy.data.dataset_builder import build_dataset
 
 num_actions = len(ACTIONS)
 input_dim = 10
