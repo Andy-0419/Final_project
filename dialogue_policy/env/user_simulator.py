@@ -153,3 +153,5 @@ class UserSimulator:
     
     def get_context(self):
         return f"{self.emotion}_{self.intensity}_{self.engagement}"
+    
+    
