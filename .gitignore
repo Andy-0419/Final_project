@@ -30,12 +30,12 @@ venv/
 .venv/
 
 # Dataset (용량 큰 파일)
-data/
+#data/
 datasets/
 img_align_celeba/
 
 # Model weights 저장 폴더
-models/
+#models/
 
 # Temporary files
 *.tmp
