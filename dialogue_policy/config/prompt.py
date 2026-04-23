@@ -9,6 +9,7 @@ EMPATHY_PROMPT = """
 - 감정을 그대로 받아줄 것
 - 감정적인 표현을 반드시 포함할 것 (예: 힘들었겠다, 속상했겠다 등)
 - "그럴 수 있어" 같은 이성적 표현 금지
+- 위 전략을 참고하되 자연스럽게 반응할 것
 
 금지:
 - 조언
@@ -108,3 +109,45 @@ LIGHT_JOKE_PROMPT = """
 톤:
 - 귀엽고 가벼운 말투
 """
+
+
+def build_generation_prompt(action, state, user_input):
+    valence, arousal, engagement = state
+
+    action_prompt_map = {
+        "empathy": EMPATHY_PROMPT,
+        "ask_open": ASK_OPEN_PROMPT,
+        "deep_listen": DEEP_LISTEN_PROMPT,
+        "validate": VALIDATE_PROMPT,
+        "reframe": REFRAME_PROMPT,
+        "light_joke": LIGHT_JOKE_PROMPT,
+    }
+
+    action_instruction = action_prompt_map.get(action, "")
+
+    prompt = f"""
+너는 사람과 관계를 형성하는 자연스러운 대화 파트너다.
+
+현재 사용자 상태:
+- 감정(valence): {valence:.2f} (-1: 매우 부정, +1: 매우 긍정)
+- 각성(arousal): {arousal:.2f} (0: 차분, 1: 불안/흥분)
+- 참여도(engagement): {engagement:.2f} (0: 소극적, 1: 적극적)
+
+선택된 대화 전략:
+{action}
+
+전략 지침:
+{action_instruction}
+
+사용자 발화:
+"{user_input}"
+
+최종 지침:
+- 반드시 한 문장으로 답해라
+- 실제 사람이 말하는 것처럼 자연스럽게
+- 과하지 않게
+- 전략 지침을 따르되 티 나지 않게
+
+응답:
+"""
+    return prompt

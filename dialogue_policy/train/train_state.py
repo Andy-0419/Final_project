@@ -28,3 +28,5 @@ X, y = build_dataset(num_episodes=500, steps_per_episode=10)
 
 
 model.fit(X, y, epochs=5, batch_size=32)
+model.save_weights("model_weights.weights.h5")
+print("model_weihts saved")

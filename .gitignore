@@ -35,7 +35,7 @@ datasets/
 img_align_celeba/
 
 # Model weights 저장 폴더
-#models/
+#models_weight/
 
 # Temporary files
 *.tmp

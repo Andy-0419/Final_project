@@ -45,6 +45,7 @@ def build_dataset(num_episodes=500, steps_per_episode=10):
 
         for _ in range(steps_per_episode):
             context = env.get_context()
+            agent._init_context(context)
 
             q_vals = agent.q_values[context]
             probs = softmax(list(q_vals.values()))
