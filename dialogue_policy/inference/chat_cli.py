@@ -3,6 +3,7 @@ from dialogue_policy.models.full_model import build_full_model
 from dialogue_policy.config.actions import ACTIONS
 from dialogue_policy.config.prompt import build_generation_prompt
 from openai import OpenAI
+from dialogue_policy.models.emotion_model import EmotionModel, adjust_state
 
 client = OpenAI(api_key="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")
 
@@ -10,10 +11,9 @@ def select_action(policy_output):
     probs = policy_output / np.sum(policy_output)
     return np.random.choice(ACTIONS, p=probs)
 
-def build_features(smile_prob, prev_state, action_onehot):
+def build_features(state, action_onehot):
     return np.concatenate([
-        [smile_prob],
-        prev_state,
+        state,
         action_onehot
     ]).reshape(1, -1)
 
@@ -36,6 +36,8 @@ def main():
     model = build_full_model(input_dim=10, num_actions=len(ACTIONS))
     model.load_weights("model_weights.weights.h5")
 
+    emotion_model = EmotionModel()
+
     # 초기상태
     prev_state = np.array([0.0, 0.5, 0.5])
     prev_action = np.zeros(len(ACTIONS))
@@ -45,17 +47,25 @@ def main():
         user_input = input("YOU: ")
         if user_input == "exit":
             break
+        
+        valence, arousal, engagement, emotion = emotion_model.predict(user_input)
 
-        features = build_features(smile_prob, prev_state, prev_action)
+        valence, arousal, engagement = adjust_state(user_input, valence, arousal, engagement)
+
+        state = [valence, arousal, engagement]
+
+        features = np.concatenate([
+            state,
+            prev_action,
+            np.zeros(10 - len(state) - len(prev_action))
+        ]).reshape(1, -1)
 
         outputs = model.predict(features, verbose=0)
 
         policy = outputs["policy"][0]
-        valence = outputs["valence"][0][0]
-        arousal = outputs["arousal"][0][0]
-        engagement = outputs["engagement"][0][0]
-
-        state = [valence, arousal, engagement]
+        #valence = outputs["valence"][0][0]
+        #arousal = outputs["arousal"][0][0]
+        #engagement = outputs["engagement"][0][0]
 
         action = select_action(policy)
 
