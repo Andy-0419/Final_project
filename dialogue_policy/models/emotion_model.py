@@ -4,17 +4,19 @@ import torch.nn.functional as F
 import numpy as np
 
 class EmotionModel:
-    def __init__(self, model_name="nlp4all/korean-emotion-classifier"):
+    def __init__(self, model_name="j-hartmann/emotion-english-distilroberta-base"):
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModelForSequenceClassification.from_pretrained(model_name)
         self.model.eval()
 
         self.label_map = {
-            "기쁨": 0.8,
-            "중립": 0.0,
-            "슬픔": -0.6,
-            "분노": -0.8,
-            "불안": -0.5
+            "joy": 0.8,
+            "neutral": 0.0,
+            "sadness": -0.6,
+            "anger": -0.8,
+            "fear": -0.5,
+            "disgust": -0.7,
+            "surprise": 0.2
         }
 
     def predict(self, text):
@@ -32,9 +34,9 @@ class EmotionModel:
 
         valence = self.label_map.get(emotion, 0.0)
 
-        if emotion in ["분노", "불안"]:
+        if emotion in ["anger", "fear"]:
             arousal = 0.8
-        elif emotion == "기쁨":
+        elif emotion == "joy":
             arousal = 0.6
         else:
             arousal = 0.4
