@@ -1,4 +1,5 @@
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
+from deep_translator import GoogleTranslator
 import torch
 import torch.nn.functional as F
 import numpy as np
@@ -20,7 +21,13 @@ class EmotionModel:
         }
 
     def predict(self, text):
-        inputs = self.tokenizer(text, return_tensors="pt", truncation=True)
+
+        try:
+            text_en = GoogleTranslator(source="ko", target="en").translate(text)
+        except:
+            text_en = text
+    
+        inputs = self.tokenizer(text_en, return_tensors="pt", truncation=True)
 
         with torch.no_grad():
             outputs = self.model(**inputs)

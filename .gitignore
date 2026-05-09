@@ -7,6 +7,7 @@ __pycache__/
 *.h5
 *.hdf5
 *.ckpt
+*.pkl
 
 # PyTorch (혹시 나중 대비)
 *.pt

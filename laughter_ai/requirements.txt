@@ -5,4 +5,8 @@ numpy
 opencv-python
 scikit-learn
 tqdm
-pip install openai
+openai
+tensorflow
+transformers
+sentence-transformers
+datasets

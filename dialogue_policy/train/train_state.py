@@ -1,32 +1,42 @@
 import numpy as np
 from dialogue_policy.models.full_model import build_full_model
 from dialogue_policy.config.actions import ACTIONS
-from dialogue_policy.data.dataset_builder import build_dataset
+from dialogue_policy.data.dataset_builderV2 import build_dataset_v2
+import os
 
-num_actions = len(ACTIONS)
-input_dim = 10
+num_actions = 20
+input_dim = 410
 
 model = build_full_model(input_dim, num_actions)
 
 model.compile(
     optimizer="adam",
     loss={
-        "valence": "mse",
-        "arousal": "mse",
-        "engagement": "mse",
+        #"valence": "mse",
+        #"arousal": "mse",
+        #"engagement": "mse",
         "policy": "categorical_crossentropy"
     },
     loss_weights={
-        "valence": 1.0,
-        "arousal": 1.0,
-        "engagement": 1.0,
+        #"valence": 1.0,
+        #"arousal": 1.0,
+        #"engagement": 1.0,
         "policy": 1.0
     }
 )
 
-X, y = build_dataset(num_episodes=500, steps_per_episode=10)
+if os.path.exists("X.npy") and os.path.exists("y_policy.npy"):
 
+    print("loading cached dataset...")
 
-model.fit(X, y, epochs=5, batch_size=32)
+    X = np.load("X.npy")
+    y_policy = np.load("y_policy.npy")
+else:
+    X, y_policy = build_dataset_v2()
+
+print("X shape: ", X.shape)
+print("y_policy shape", y_policy.shape)
+
+model.fit(X, {"policy": y_policy}, epochs=5, batch_size=64, verbose=1)
 model.save_weights("model_weights.weights.h5")
 print("model_weihts saved")
