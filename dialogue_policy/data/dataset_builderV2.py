@@ -13,7 +13,7 @@ def build_dataset_v2():
     print("loading dialogue pairs...")
     pairs = load_dialogue_pairs()
 
-    pairs = pairs[:10000]
+    pairs = pairs[:2000]
     print("total pairs: ", len(pairs))
 
     print("loading kmeans.pkl...")
@@ -45,7 +45,7 @@ def build_dataset_v2():
 
     print(response_embeddings.shape)
     print(response_embeddings.dtype)
-    
+
     print("predicting with cluster...")
     cluster_ids = kmeans.predict(response_embeddings)
 
