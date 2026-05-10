@@ -43,6 +43,9 @@ def build_dataset_v2():
         show_progress_bar=True
     ).astype(np.float64)
 
+    print(response_embeddings.shape)
+    print(response_embeddings.dtype)
+    
     print("predicting with cluster...")
     cluster_ids = kmeans.predict(response_embeddings)
 
