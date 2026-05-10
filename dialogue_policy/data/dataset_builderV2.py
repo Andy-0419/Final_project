@@ -41,7 +41,7 @@ def build_dataset_v2():
         responses,
         batch_size=64,
         show_progress_bar=True
-    ).astype(np.float64)
+    ).astype(np.float32)
 
     for i, (user_input, response) in enumerate(tqdm(pairs)):
 

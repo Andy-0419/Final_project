@@ -9,10 +9,10 @@ class ActionCluster:
         self.kmeans = KMeans(n_clusters=n_clusters, random_state=42)
 
     def fit(self, responses):
-        embeddings = self.encoder.encode(responses, batch_size=64, show_progress_bar=True)
+        embeddings = self.encoder.encode(responses, batch_size=64, show_progress_bar=True).astype(np.float32)
         self.kmeans.fit(embeddings)
         return embeddings
     
     def predict(self, response):
-        emb = self.encoder.encode([response])
+        emb = self.encoder.encode([response]).astype(np.float32)
         return self.kmeans.predict(emb)[0]
