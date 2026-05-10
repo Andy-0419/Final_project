@@ -41,7 +41,10 @@ def build_dataset_v2():
         responses,
         batch_size=64,
         show_progress_bar=True
-    ).astype(np.float32)
+    ).astype(np.float64)
+
+    print("predicting with cluster...")
+    cluster_ids = kmeans.predict(response_embeddings)
 
     for i, (user_input, response) in enumerate(tqdm(pairs)):
 
@@ -54,10 +57,9 @@ def build_dataset_v2():
 
         # text embedding
         text_emb = user_embeddings[i]
-        response_emb = response_embeddings[i]
 
         # cluster prediction
-        cluster_id = kmeans.predict([response_emb])[0]
+        cluster_id = cluster_ids[i]
 
         action_onehot = np.zeros(20)
         action_onehot[cluster_id] = 1
