@@ -6,8 +6,9 @@ from openai import OpenAI
 from dialogue_policy.models.emotion_model import EmotionModel, adjust_state
 from dialogue_policy.data.text_encoder import TextEncoder
 import pickle
+import os
 
-client = OpenAI(api_key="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")
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 def select_cluster(policy_output):
     probs = policy_output / np.sum(policy_output)

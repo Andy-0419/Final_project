@@ -8,6 +8,7 @@ __pycache__/
 *.hdf5
 *.ckpt
 *.pkl
+*.npy
 
 # PyTorch (혹시 나중 대비)
 *.pt
@@ -41,3 +42,6 @@ img_align_celeba/
 # Temporary files
 *.tmp
 *.temp
+
+# api key
+.env

@@ -5,15 +5,14 @@ import numpy as np
 
 class ActionCluster:
     def __init__(self, n_clusters=20):
-        self.encoder = SentenceTransformer("all-MiniLM-L6-v2")
-        self.kmeans = KMeans(n_clusters=n_clusters)
+        self.encoder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+        self.kmeans = KMeans(n_clusters=n_clusters, random_state=42)
 
     def fit(self, responses):
-        embeddings = self.encoder.encode(responses)
+        embeddings = self.encoder.encode(responses, batch_size=64, show_progress_bar=True)
         self.kmeans.fit(embeddings)
         return embeddings
     
     def predict(self, response):
         emb = self.encoder.encode([response])
-        cluster_id = self.kmeans.predict(emb)[0]
-        return cluster_id
+        return self.kmeans.predict(emb)[0]
