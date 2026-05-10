@@ -32,7 +32,7 @@ def generate_response(prompt):
 
     return response.choices[0].message.content
 
-def cluster_to_prompt(cluster_id):
+def cluster_to_prompt(cluster_id):                      # cluster id -> action label -> prompt 형태로 수정
     return f"cluster {cluster_id} 스타일로 답변해라"
 
 def main():
@@ -43,8 +43,8 @@ def main():
     model = build_full_model(input_dim=410, num_actions=NUM_CLUSTERS)
     model.load_weights("model_weights.weights.h5")
 
-    with open("cluster.pkl", "rb") as f:
-        cluster = pickle.load(f)                    # cluster 추후 불러와야 함.
+    with open("kmeans.pkl", "rb") as f:
+        kmeans = pickle.load(f)                    # cluster 추후 불러와야 함.
 
     emotion_model = EmotionModel()
     encoder = TextEncoder()
@@ -85,7 +85,15 @@ def main():
         action_onehot = np.zeros(NUM_CLUSTERS)
         action_onehot[cluster_id] = 1
 
-        prompt = cluster_to_prompt(cluster_id)  
+        prompt = f"""
+        사용자 입력:
+        {user_input}
+
+        응답 스타일:
+        {cluster_to_prompt(cluster_id)}
+
+        짧고 자연스럽게 답변해라.
+        """  
 
         response = generate_response(prompt)
 

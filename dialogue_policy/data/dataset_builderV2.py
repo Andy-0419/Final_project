@@ -16,15 +16,32 @@ def build_dataset_v2():
     pairs = pairs[:10000]
     print("total pairs: ", len(pairs))
 
-    print("loading cluster.pkl...")
-    with open("cluster.pkl", "rb") as f:
-        cluster = pickle.load(f)
+    print("loading kmeans.pkl...")
+    with open("kmeans.pkl", "rb") as f:
+        kmeans = pickle.load(f)
     
     X = []
     y_policy = []
 
     prev_action = np.zeros(20)
     prev_state = np.zeros(3)
+
+    user_inputs = [u for u, _ in pairs]
+    responses = [r for _, r in pairs]
+
+    print("embedding user inputs...")
+    user_embeddings = encoder.model.encode(
+        user_inputs,
+        batch_size=64,
+        show_progress_bar=True
+    )
+
+    print("embedding responses...")
+    response_embeddings = encoder.model.encode(
+        responses,
+        batch_size=64,
+        show_progress_bar=True
+    )
 
     for i, (user_input, response) in enumerate(tqdm(pairs)):
 
@@ -36,10 +53,11 @@ def build_dataset_v2():
         state = np.array([v, a, e])
 
         # text embedding
-        text_emb = encoder.encode(user_input)
+        text_emb = user_embeddings[i]
+        response_emb = response_embeddings[i]
 
         # cluster prediction
-        cluster_id = cluster.predict(response)
+        cluster_id = kmeans.predict([response_emb])[0]
 
         action_onehot = np.zeros(20)
         action_onehot[cluster_id] = 1

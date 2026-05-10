@@ -3,6 +3,7 @@ from dialogue_policy.models.full_model import build_full_model
 from dialogue_policy.config.actions import ACTIONS
 from dialogue_policy.data.dataset_builderV2 import build_dataset_v2
 import os
+from tensorflow.keras.callbacks import ModelCheckpoint
 
 num_actions = 20
 input_dim = 410
@@ -37,6 +38,21 @@ else:
 print("X shape: ", X.shape)
 print("y_policy shape", y_policy.shape)
 
-model.fit(X, {"policy": y_policy}, epochs=5, batch_size=64, verbose=1)
+checkpoint = ModelCheckpoint(
+    "best.weights.h5",
+    monitor="loss",
+    save_best_only=True,
+    save_weights_only=True
+)
+
+model.fit(
+    X, 
+    {"policy": y_policy}, 
+    epochs=5, 
+    batch_size=64, 
+    verbose=1,
+    callbacks=[checkpoint]
+)
+
 model.save_weights("model_weights.weights.h5")
 print("model_weihts saved")

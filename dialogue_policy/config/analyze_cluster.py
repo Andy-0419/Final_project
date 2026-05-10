@@ -18,7 +18,7 @@ responses = [r for _, r in pairs]
 
 print("embedding responses...")
 
-embeddings = encoder.encode(
+embeddings = encoder.model.encode(
     responses,
     batch_size=64,
     show_progress_bar=True
