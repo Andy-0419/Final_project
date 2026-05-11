@@ -52,18 +52,57 @@ class EmotionModel:
 
         return valence, arousal, engagement, emotion
     
+    def batch_predict(self, texts, batch_size=64):
 
-    # rule based 감정 보정기 -> 추후 학습을 통해 도출되도록 변경
-def adjust_state(text, v, a, e):
-    if "죽고싶" in text:
-        v = min(v, -0.9)
-        a = max(a, 0.9)
-    
-    if "짜증" in text:
-        v -= 0.3
-    
-    if "ㅋㅋ" in text or "ㅎㅎ" in text:
-        v += 0.2
-        a += 0.1
+        results = []
 
-    return np.clip(v, -1, 1), np.clip(a, 0, 1), np.clip(e, 0, 1)
+        for i in range(0, len(texts), batch_size):
+            batch = texts[i:i+batch_size]
+            translated_batch = []
+
+            for t in batch:
+                try:
+                    translated_batch.append(
+                        GoogleTranslator(source="ko", target="en").translate(t)
+                    )
+                except:
+                    translated_batch.append(t)
+
+            inputs = self.tokenizer(
+                translated_batch,
+                return_tensors="pt",
+                truncation=True,
+                padding=True
+            )
+
+            with torch.no_grad():
+                outputs = self.model(**inputs)
+                probs = F.softmax(outputs.logits, dim=-1)
+            
+            probs = probs.cpu().numpy()
+
+            for p in probs:
+
+                top_idx = p.argmax()
+                emotion = self.model.config.id2label[top_idx]
+
+                valence = self.label_map.get(emotion, 0.0)
+
+                if emotion in ["anger", "fear"]:
+                    arousal = 0.8
+                elif emotion == "joy":
+                    arousal = 0.6
+                else:
+                    arousal = 0.4
+                
+                engagement = 0.6
+
+                results.append([
+                    valence,
+                    arousal,
+                    engagement
+                ])
+        
+        return np.array(results, dtype=np.float32)
+    
+

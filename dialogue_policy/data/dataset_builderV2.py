@@ -11,10 +11,10 @@ def build_dataset_v2():
     emotion_model = EmotionModel()
 
     print("loading dialogue pairs...")
-    pairs = load_dialogue_pairs()
+    triples = load_dialogue_pairs()
 
-    pairs = pairs[:2000]
-    print("total pairs: ", len(pairs))
+    triples = triples[:2000]
+    print("total pairs: ", len(triples))
 
     print("loading kmeans.pkl...")
     with open("kmeans.pkl", "rb") as f:
@@ -26,8 +26,26 @@ def build_dataset_v2():
     prev_action = np.zeros(20)
     prev_state = np.zeros(3)
 
-    user_inputs = [u for u, _ in pairs]
-    responses = [r for _, r in pairs]
+    user_inputs = [u for u, _, _ in triples]
+    responses = [r for _, r, _ in triples]
+    next_users = [n for _, _, n in triples]
+
+    dialogue_texts = [
+        f"USER: {u} [SEP] BOT: {r}"
+        for u, r, _ in triples
+    ]
+
+    print("predicting emotions...")
+    user_states = emotion_model.batch_predict(user_inputs)
+    next_states = emotion_model.batch_predict(next_users)
+    delta_states = next_states - user_states
+
+    print("embedding dialogue texts...")
+    dialogue_embeddings = encoder.model.encode(
+        dialogue_texts,
+        batch_size=64,
+        show_progress_bar=True
+    ).astype(np.float32)
 
     print("embedding user inputs...")
     user_embeddings = encoder.model.encode(
@@ -36,27 +54,21 @@ def build_dataset_v2():
         show_progress_bar=True
     ).astype(np.float32)
 
-    print("embedding responses...")
-    response_embeddings = encoder.model.encode(
-        responses,
-        batch_size=64,
-        show_progress_bar=True
-    ).astype(np.float64)
-
-    print(response_embeddings.shape)
-    print(response_embeddings.dtype)
+    cluster_features = np.concatenate([
+        dialogue_embeddings,
+        delta_states
+    ], axis=1)
 
     print("predicting with cluster...")
-    cluster_ids = kmeans.predict(response_embeddings)
+    cluster_ids = kmeans.predict(cluster_features)
 
-    for i, (user_input, response) in enumerate(tqdm(pairs)):
+    for i, (user_input, response, next_user) in enumerate(tqdm(triples)):
 
         if i % 500 == 0:
-            print(f"progress: {i}/{len(pairs)}")
+            print(f"progress: {i}/{len(triples)}")
         
         # emotion
-        v, a, e, _ = emotion_model.predict(user_input)
-        state = np.array([v, a, e])
+        state = user_states[i]
 
         # text embedding
         text_emb = user_embeddings[i]

@@ -3,7 +3,7 @@ from dialogue_policy.models.full_model import build_full_model
 from dialogue_policy.config.actions import ACTIONS
 from dialogue_policy.config.prompt import build_generation_prompt
 from openai import OpenAI
-from dialogue_policy.models.emotion_model import EmotionModel, adjust_state
+from dialogue_policy.models.emotion_model import EmotionModel
 from dialogue_policy.data.text_encoder import TextEncoder
 import pickle
 import os
@@ -61,8 +61,6 @@ def main():
         
         valence, arousal, engagement, emotion = emotion_model.predict(user_input)
         text_emb = encoder.encode(user_input)
-
-        valence, arousal, engagement = adjust_state(user_input, valence, arousal, engagement)
 
         state = [valence, arousal, engagement]
 

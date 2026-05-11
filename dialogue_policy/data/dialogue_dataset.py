@@ -4,27 +4,57 @@ from collections import defaultdict
 def load_dialogue_pairs():
     dataset = load_dataset("empathetic_dialogues")
 
-    pairs = []
+    triples = []
 
     for split in ["train", "validation"]:
-        data = dataset[split]
+        conv = []
 
-        conv_dict = defaultdict(list)
+        prev_conv_id = None
 
-        for d in data:
-            conv_dict[d["conv_id"]].append(d)
+        for d in dataset[split]:
+            conv_id = d["conv_id"]
 
-        for conv in conv_dict.values():
-            conv = sorted(conv, key=lambda x: int(x["utterance_idx"]))
+            utterance = d["utterance"]
 
-            for i in range(len(conv) - 1):
-                user_input = conv[i]["utterance"]
-                response = conv[i + 1]["utterance"]
+            if prev_conv_id is None:
+                prev_conv_id = conv_id
 
-                if user_input.strip() and response.strip():
-                    pairs.append((user_input, response))
+            if conv_id != prev_conv_id:
 
-    print("pairs length:", len(pairs))
-    print("sample:", pairs[:3])
+                if len(conv) >= 3:
+                    for t in range(len(conv)-2):
+
+                        user_t = conv[t]
+                        bot_t = conv[t+1]
+                        user_t1 = conv[t+2]
+
+                        triples.append((
+                            user_t,
+                            bot_t,
+                            user_t1
+                        ))
+                    
+                conv = []
+            
+            conv.append(utterance)
+
+            prev_conv_id = conv_id
+
+    if len(conv) >= 3:
+
+        for t in range(len(conv)-2):
+
+            user_t = conv[t]
+            bot_t = conv[t+1]
+            user_t1 = conv[t+2]
+
+            triples.append((
+                user_t,
+                bot_t,
+                user_t1
+            ))
+
+    print("pairs length:", len(triples))
+    print("sample:", triples[:3])
     
-    return pairs
+    return triples
