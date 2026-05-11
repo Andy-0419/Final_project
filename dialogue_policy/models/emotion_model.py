@@ -58,18 +58,9 @@ class EmotionModel:
 
         for i in range(0, len(texts), batch_size):
             batch = texts[i:i+batch_size]
-            translated_batch = []
-
-            for t in batch:
-                try:
-                    translated_batch.append(
-                        GoogleTranslator(source="ko", target="en").translate(t)
-                    )
-                except:
-                    translated_batch.append(t)
 
             inputs = self.tokenizer(
-                translated_batch,
+                batch,
                 return_tensors="pt",
                 truncation=True,
                 padding=True
