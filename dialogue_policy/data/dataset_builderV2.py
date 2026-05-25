@@ -33,7 +33,7 @@ def build_dataset_v2():
 
     dialogue_texts = [
         f"USER: {u} [SEP] BOT: {r}"
-        for u, r, _ in triples
+        for u, r, _, _ in triples
     ]
 
     print("embedding user inputs...")
