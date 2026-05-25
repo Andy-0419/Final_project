@@ -31,7 +31,8 @@ def load_dialogue_pairs():
                         triples.append((
                             user_t,
                             bot_t,
-                            user_t1
+                            user_t1,
+                            prev_conv_id
                         ))
                     
                 conv = []
@@ -51,7 +52,8 @@ def load_dialogue_pairs():
             triples.append((
                 user_t,
                 bot_t,
-                user_t1
+                user_t1,
+                prev_conv_id
             ))
 
     print("pairs length:", len(triples))

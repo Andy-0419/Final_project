@@ -7,35 +7,50 @@ from dialogue_policy.models.emotion_model import EmotionModel
 from dialogue_policy.data.action_clustering import ActionCluster
 
 encoder = TextEncoder()
-emotion_model = EmotionModel()
 
 triples = load_dialogue_pairs()
 triples = triples[:2000]
 
 dialogue_texts = [
     f"USER: {u} [SEP] BOT: {r}"
-    for u, r, _ in triples
+    for u, r, _, _ in triples
 ]
 
-user_inputs = [u for u, _, _ in triples]
-next_users = [n for _, _, n in triples]
+user_inputs = [u for u, _, _, _ in triples]
+next_users = [n for _, _, n, _ in triples]
+responses = [r for _, r, _, _ in triples]
 
-print("emotion...")
-user_states = emotion_model.batch_predict(user_inputs)
-next_states = emotion_model.batch_predict(next_users)
 
-delta_states = next_states - user_states
-
-print("embedding...")
-dialogue_embeddings = encoder.model.encode(
-    dialogue_texts,
+print("user embedding...")
+user_embeddings = encoder.model.encode(
+    user_inputs,
     batch_size=64,
     show_progress_bar=True
 ).astype(np.float32)
 
+print("next user embeddings...")
+next_user_embeddings = encoder.model.encode(
+    next_users,
+    batch_size=64,
+    show_progress_bar=True
+).astype(np.float32)
+
+print("response embeddings")
+responses_embeddings = encoder.model.encode(
+    responses,
+    batch_size=64,
+    show_progress_bar=True
+).astype(np.float32)
+
+transition_embeddings = (
+    next_user_embeddings - user_embeddings
+)
+
 cluster_features = np.concatenate([
-    dialogue_embeddings,
-    delta_states
+    responses_embeddings,
+    user_embeddings,
+    next_user_embeddings,
+    transition_embeddings
 ], axis=1)
 
 print("clustering...")

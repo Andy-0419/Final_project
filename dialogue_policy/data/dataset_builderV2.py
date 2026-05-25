@@ -8,7 +8,6 @@ from tqdm import tqdm
 
 def build_dataset_v2():
     encoder = TextEncoder()
-    emotion_model = EmotionModel()
 
     print("loading dialogue pairs...")
     triples = load_dialogue_pairs()
@@ -24,28 +23,18 @@ def build_dataset_v2():
     y_policy = []
 
     prev_action = np.zeros(20)
-    prev_state = np.zeros(3)
+    prev_user_emb = np.zeros(384)
+    last_conv_id = None
 
-    user_inputs = [u for u, _, _ in triples]
-    responses = [r for _, r, _ in triples]
-    next_users = [n for _, _, n in triples]
+    user_inputs = [u for u, _, _, _ in triples]
+    responses = [r for _, r, _, _ in triples]
+    next_users = [n for _, _, n, _ in triples]
+    conv_ids = [c for _, _, _, c in triples]
 
     dialogue_texts = [
         f"USER: {u} [SEP] BOT: {r}"
         for u, r, _ in triples
     ]
-
-    print("predicting emotions...")
-    user_states = emotion_model.batch_predict(user_inputs)
-    next_states = emotion_model.batch_predict(next_users)
-    delta_states = next_states - user_states
-
-    print("embedding dialogue texts...")
-    dialogue_embeddings = encoder.model.encode(
-        dialogue_texts,
-        batch_size=64,
-        show_progress_bar=True
-    ).astype(np.float32)
 
     print("embedding user inputs...")
     user_embeddings = encoder.model.encode(
@@ -54,21 +43,41 @@ def build_dataset_v2():
         show_progress_bar=True
     ).astype(np.float32)
 
+    print("embedding next users...")
+    next_user_embeddings = encoder.model.encode(
+        next_users,
+        batch_size=64,
+        show_progress_bar=True
+    ).astype(np.float32)
+
+    transition_embeddings = (
+        next_user_embeddings - user_embeddings
+    )
+
+    response_embeddings = encoder.model.encode(
+        responses,
+        batch_size=64,
+        show_progress_bar=True
+    ).astype(np.float32)
+
     cluster_features = np.concatenate([
-        dialogue_embeddings,
-        delta_states
+        response_embeddings,
+        user_embeddings,
+        next_user_embeddings,
+        transition_embeddings
     ], axis=1)
 
     print("predicting with cluster...")
     cluster_ids = kmeans.predict(cluster_features)
+    
+    for i, (user_input, response, next_user, conv_id) in enumerate(tqdm(triples)):
 
-    for i, (user_input, response, next_user) in enumerate(tqdm(triples)):
+        if last_conv_id is None or conv_id != last_conv_id:
+            prev_user_emb = np.zeros(384)
+            prev_action = np.zeros(20)
 
         if i % 500 == 0:
             print(f"progress: {i}/{len(triples)}")
-        
-        # emotion
-        state = user_states[i]
 
         # text embedding
         text_emb = user_embeddings[i]
@@ -82,16 +91,17 @@ def build_dataset_v2():
         # feature
         features = np.concatenate([
             text_emb,
-            state,
-            prev_state,
+            prev_user_emb,
             prev_action
         ])
 
         X.append(features)
         y_policy.append(action_onehot)
 
+        prev_user_emb = text_emb
         prev_action = action_onehot
-        prev_state = state
+        last_conv_id = conv_id
+
     
     print("converting to numpy...")
 

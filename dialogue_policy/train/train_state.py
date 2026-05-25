@@ -6,7 +6,7 @@ import os
 from tensorflow.keras.callbacks import ModelCheckpoint
 
 num_actions = 20
-input_dim = 410
+input_dim = 788
 
 model = build_full_model(input_dim, num_actions)
 
