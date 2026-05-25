@@ -12,7 +12,6 @@ def build_dataset_v2():
     print("loading dialogue pairs...")
     triples = load_dialogue_pairs()
 
-    triples = triples[:2000]
     print("total pairs: ", len(triples))
 
     print("loading kmeans.pkl...")

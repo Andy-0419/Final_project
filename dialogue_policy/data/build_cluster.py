@@ -9,7 +9,6 @@ from dialogue_policy.data.action_clustering import ActionCluster
 encoder = TextEncoder()
 
 triples = load_dialogue_pairs()
-triples = triples[:2000]
 
 dialogue_texts = [
     f"USER: {u} [SEP] BOT: {r}"
