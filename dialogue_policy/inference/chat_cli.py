@@ -11,49 +11,15 @@ import os
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 def select_cluster(policy_output):
-    probs = policy_output / np.sum(policy_output)
-    return np.random.choice(len(probs), p=probs)
+    #probs = policy_output / np.sum(policy_output)
+    #return np.random.choice(len(probs), p=probs)
+    return np.argmax(policy_output)
 
 def build_features(state, action_onehot):
     return np.concatenate([
         state,
         action_onehot
     ]).reshape(1, -1)
-
-# 임시 rule based 감정 추정
-def estimate_dialogue_state(user_input, raw_state, prev_state):
-    valence, arousal, engagement, emotion = raw_state
-
-    text = user_input.lower()
-
-    # 1. 강한 부정/무기력 표현 보정
-    negative_keywords = [
-        "힘들", "아무것도 하기 싫", "왜 사는지도", "모르겠어",
-        "귀찮", "지쳤", "우울", "외롭"
-    ]
-
-    if any(k in text for k in negative_keywords):
-        valence = min(valence, -0.5)
-
-    # 2. 관계 불만족 신호 보정
-    dissatisfaction_keywords = [
-        "같은 말", "ai 같", "공감 안", "기계 같", "너는 항상"
-    ]
-
-    if any(k in text for k in dissatisfaction_keywords):
-        valence = min(valence, -0.3)
-        arousal = max(arousal, 0.6)
-        engagement = max(engagement, 0.7)
-
-    # 3. engagement 추정
-    if len(user_input.strip()) <= 3:
-        engagement = min(engagement, 0.3)
-    elif any(k in text for k in ["몰라", "그냥", "딱히", "음"]):
-        engagement = min(engagement, 0.4)
-    elif len(user_input.strip()) >= 25:
-        engagement = max(engagement, 0.7)
-
-    return valence, arousal, engagement, emotion
 
 def generate_response(prompt):
 
@@ -72,131 +38,96 @@ def cluster_to_prompt(cluster_id):                      # cluster id -> action l
     cluster_prompt_map = {
         
         # 0
-        0: """
-        상대의 상황에 관심을 보이며
-        자연스럽게 추가 질문을 하는 말투.
-        너무 차갑지 않게 대화 이어가기.
-        """,
+        
 
-        # 1
+        # 1 "clarification"
         1: """
-        상대의 감정에 공감하고
-        긍정적으로 반응하며 격려하는 말투.
+        Clarify important details.
+        Seek understanding before moving forward.
         """,
 
         # 2
-        2: """
-        상대 경험에 반응하지만
-        약간 개인 경험이나 의견을 섞는 말투.
-        자연스럽고 캐주얼하게 답변.
-        """,
+        
 
         # 3 (매우 좋음)
-        3: """
-        상대를 안심시키고 지지하는 말투.
-        따뜻하고 안정감을 주며
-        상대가 편안함을 느끼게 답변.
-        """,
+        
 
-        # 4
+        # 4 "narrative_elicitation"
         4: """
-        상대 이야기를 가볍게 받아주며
-        부담 없이 추가 질문하는 말투.
+        Encourage the user to tell the story in more detail.
+        Ask at most one focused follow-up question.
+        Stay inside the current narrative.
         """,
 
-        # 5 (좋음)
+        # 5 "shared_experience"
         5: """
-        상대 감정을 이해하고
-        진지하게 공감하며 대화를 이어가는 말투.
-        상대가 더 이야기하고 싶게 반응.
+        Build connection through relatable experiences.
+        Encourage mutual sharing.
         """,
 
         # 6
-        6: """
-        담백하고 현실적으로 반응하며
-        자연스럽게 대화를 이어가는 말투.
-        """,
+        
 
         # 7 (위험)
-        7: """
-        짧고 안전하게 반응.
-        공격적이거나 이상한 표현 없이
-        무난하게 대화 이어가기.
-        """,
+        
 
         # 8
-        8: """
-        상대 경험에 호응하고
-        편안하게 리액션하는 말투.
-        """,
+        
 
         # 9
-        9: """
-        상대 상황에 관심을 보이며
-        놀람이나 걱정을 표현하는 말투.
-        """,
+        
 
-        # 10
+        # 10 "active_exploration"
         10: """
-        상대 이야기에 몰입하며
-        자신의 경험이나 생각도 조금 섞어
-        친근하게 대화하는 말투.
+        Investigate unclear details.
+        Ask targeted questions to fill missing information.
+        Actively explore the situation.
         """,
 
         # 11 (매우 좋음)
-        11: """
-        따뜻하게 감정을 인정하고
-        상대를 위로하고 응원하는 말투.
-        """,
+        
 
-        # 12
+        # 12 "self_disclosure_elicitation"
         12: """
-        짧지만 친절하게 반응하며
-        자연스럽게 대화를 이어가는 말투.
+        Invite the user to talk about their own experiences.
+        Encourage detailed personal stories.
+        Avoid giving advice too quickly.
         """,
 
         # 13
-        13: """
-        감정적으로 적극 반응하며
-        상대 기분을 북돋아주는 말투.
-        다정하고 인간적으로 답변.
-        """,
+        
 
-        # 14
+        # 14 "casual_stabilization"
         14: """
-        호기심을 가지고 질문하며
-        상대 이야기를 더 깊게 듣는 말투.
+        Keep the conversation comfortable.
+        Avoid excessive questions.
+        Focus on natural continuation.
         """,
 
         # 15 (핵심)
-        15: """
-        깊게 공감하고
-        상대 감정을 이해하려 노력하며
-        상담하듯 대화를 이어가는 말투.
-        """,
+       
 
-        # 16
+        # 16 "light_guidance"
         16: """
-        부드럽게 공감하고
-        상대 경험을 자연스럽게 받아주는 말투.
+        Offer simple suggestions or encouragement.
+        Keep responses concise.
         """,
 
         # 17 (위험)
-        17: """
-        지나친 반응 없이
-        차분하고 안전하게 대화 이어가기.
-        """,
+        
 
-        # 18
+        # 18 "emotional_exploration"
         18: """
-        상대 이야기를 편안하게 받아주고
-        공감하며 자연스럽게 이어가는 말투.
+        Explore the user's perspective naturally.
+        Encourage them to elaborate without forcing emotional analysis.
+        Focus on understanding rather than diagnosing feelings.
         """,
 
-        # 19 (좋음)
+        # 19 "deep_reflective_continuation"
         19: """
-        친구처럼 편안하게
-        일상 대화를 이어가는 캐주얼한 말투.
+        Stay immersed in the user's perspective.
+        Reflect and expand their thoughts naturally.
+        Do not rush to solutions.
         """
     }
 
@@ -231,9 +162,7 @@ def main():
         if user_input == "exit":
             break
         
-        #valence, arousal, engagement, emotion = emotion_model.predict(user_input)
-        raw_state = emotion_model.predict(user_input)
-        valence, arousal, engagement, emotion = estimate_dialogue_state(user_input, raw_state, prev_state)
+        valence, arousal, engagement, emotion = emotion_model.predict(user_input)
         text_emb = encoder.encode(user_input)
 
         state = [valence, arousal, engagement]
@@ -288,6 +217,7 @@ def main():
         #engagement = outputs["engagement"][0][0]
 
         cluster_id = select_cluster(policy)
+        top3 = np.argsort(policy)[-3:][::-1]
 
         action_onehot = np.zeros(NUM_CLUSTERS)
         action_onehot[cluster_id] = 1
@@ -300,7 +230,7 @@ def main():
         최근 대화:
         {recent_context}
 
-        사용자의 상태 변화:
+        대화 흐름 참고:
         {trajectory_text}
 
         현재 사용자 입력:
@@ -321,6 +251,10 @@ def main():
         print(f"\n[ACTION] {cluster_id}")
         print(f"[STATE] v={valence:.2f}, a={arousal:.2f}, e={engagement:.2f}")
         print(f"[TRAJECTORY] {trajectory_text}")
+        print(
+            "[TOP ACTIONS]",
+            [(i, round(policy[i],3)) for i in top3]
+        )
         print(f"BOT: {response}\n")
 
         conversation_history.append(
