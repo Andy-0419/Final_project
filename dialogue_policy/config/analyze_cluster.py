@@ -1,10 +1,20 @@
 import pickle
 import numpy as np
+import sys
 from collections import defaultdict, Counter
 
 from dialogue_policy.data.dialogue_dataset import load_dialogue_pairs
 from dialogue_policy.data.text_encoder import TextEncoder
 from dialogue_policy.models.emotion_model import EmotionModel
+
+print("saving...")
+log_file = open(
+    "cluster_analysis.txt",
+    "w",
+    encoding="utf-8"
+)
+
+sys.stdout = log_file
 
 def word_length(text):
     return len(text.split())
@@ -114,6 +124,9 @@ print("loading kmeans...")
 with open("kmeans_persona.pkl", "rb") as f:
     kmeans = pickle.load(f)
 
+with open("/content/triples.pkl", "rb") as f:
+    triples = pickle.load(f)
+'''
 encoder = TextEncoder()
 
 with open("/content/triples.pkl", "rb") as f:
@@ -158,10 +171,12 @@ cluster_features = np.concatenate([
         next_user_embeddings,
         transition_embeddings
     ], axis=1)
-
+'''
 print("predicting clusters...")
 
-cluster_ids = kmeans.predict(cluster_features)
+cluster_features = np.load("cluster_features.npy")
+cluster_ids = np.load("cluster_ids.npy")
+#cluster_ids = kmeans.predict(cluster_features)
 
 centers = kmeans.cluster_centers_
 
@@ -353,3 +368,5 @@ for cid, count in sorted(
         f"({ratio:5.2f}%)"
     )
     '''
+
+log_file.close()

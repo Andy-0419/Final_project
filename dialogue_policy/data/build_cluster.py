@@ -57,6 +57,10 @@ cluster_features = np.concatenate([
 print("clustering...")
 cluster = ActionCluster(n_clusters=30)
 cluster.fit(cluster_features)
+cluster_ids = cluster.predict(cluster_features)
+
+np.save("cluster_features.npy", cluster_features)
+np.save("cluster_ids.npy", cluster_ids)
 
 with open("kmeans_persona.pkl", "wb") as f:
     pickle.dump(cluster.kmeans, f)
