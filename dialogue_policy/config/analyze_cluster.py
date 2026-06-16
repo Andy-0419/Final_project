@@ -111,12 +111,12 @@ def has_direct_answer(text):
 
 
 print("loading kmeans...")
-with open("kmeans.pkl", "rb") as f:
+with open("kmeans_persona.pkl", "rb") as f:
     kmeans = pickle.load(f)
 
 encoder = TextEncoder()
 
-with open("triples.pkl", "rb") as f:
+with open("/content/triples.pkl", "rb") as f:
     triples = pickle.load(f)
 
 dialogue_texts = [
@@ -217,7 +217,7 @@ print("\n===== CLUSTER ANALYSIS =====")
 
 TARGET_CLUSTERS = [3]
 
-for cid in TARGET_CLUSTERS:                    # for cid in sorted(cluster_responses.keys()):
+for cid in sorted(cluster_responses.keys()):                    #  for cid in TARGET_CLUSTERS:
 
     samples = cluster_responses[cid]
 
@@ -302,7 +302,7 @@ for cid in TARGET_CLUSTERS:                    # for cid in sorted(cluster_respo
 
     print("\n=== MOST CENTRAL ===")
 
-    for s in sorted_samples[:10]:
+    for s in sorted_samples[:5]:
 
         print(f"\nDIST : {s['distance']:.3f}")
         print(f"USER: {s['user']}")
@@ -311,7 +311,7 @@ for cid in TARGET_CLUSTERS:                    # for cid in sorted(cluster_respo
 
     print("\n=== MOST PERIPHERAL ===")
 
-    for s in sorted_samples[-10:]:
+    for s in sorted_samples[-5:]:
 
         print(f"\nDIST : {s['distance']:.3f}")
         print(f"USER: {s['user']}")
@@ -319,12 +319,6 @@ for cid in TARGET_CLUSTERS:                    # for cid in sorted(cluster_respo
         print(f"NEXT USER : {s['next_user']}")
 
 # ==============================
-'''
-print("\n===== CLUSTER COUNTS =====")
-
-for cid, count in sorted(cluster_counts.items()):
-    print(f"CLUSTER {cid:2d} : {count}")
-
 print("\n===== CLUSTER DISTRIBUTION =====")
 
 for cid, count in sorted(cluster_counts.items()):
@@ -336,6 +330,12 @@ for cid, count in sorted(cluster_counts.items()):
         f"{count:5d} "
         f"({ratio:5.2f}%)"
     )
+
+'''
+print("\n===== CLUSTER COUNTS =====")
+
+for cid, count in sorted(cluster_counts.items()):
+    print(f"CLUSTER {cid:2d} : {count}")
 
 print("\n===== CLUSTER RANKING =====")
 
