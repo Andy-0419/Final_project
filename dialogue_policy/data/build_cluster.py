@@ -56,7 +56,7 @@ print("clustering...")
 cluster = ActionCluster(n_clusters=30)
 cluster.fit(cluster_features)
 
-with open("kmeans.pkl", "wb") as f:
+with open("kmeans_persona.pkl", "wb") as f:
     pickle.dump(cluster.kmeans, f)
 
-print("saved new kmeans.pkl")
+print("saved new kmeans_persona.pkl")
