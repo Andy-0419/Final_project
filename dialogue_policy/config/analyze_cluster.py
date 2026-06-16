@@ -116,7 +116,8 @@ with open("kmeans.pkl", "rb") as f:
 
 encoder = TextEncoder()
 
-triples = load_dialogue_pairs()
+with open("triples.pkl", "rb") as f:
+    triples = pickle.load(f)
 
 dialogue_texts = [
     f"USER: {u} [SEP] BOT: {r}"

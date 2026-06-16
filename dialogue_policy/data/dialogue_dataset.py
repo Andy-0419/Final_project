@@ -1,6 +1,7 @@
 from datasets import load_dataset
 from collections import defaultdict
 from itertools import count
+import pickle
 
 def build_triples_from_conversation(
     utterances,
@@ -141,4 +142,9 @@ def load_dialogue_pairs():
     return triples
 
 if __name__ == "__main__":
-    load_dialogue_pairs()
+    triples = load_dialogue_pairs()
+
+    with open("triples.pkl", "wb") as f:
+        pickle.dump(triples, f)
+    
+    print("saved triples:", len(triples))

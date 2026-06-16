@@ -8,7 +8,9 @@ from dialogue_policy.data.action_clustering import ActionCluster
 
 encoder = TextEncoder()
 
-triples = load_dialogue_pairs()
+with open("triples.pkl", "rb") as f:
+    triples = pickle.load(f)
+print("loaded triples: ", len(triples))
 
 dialogue_texts = [
     f"USER: {u} [SEP] BOT: {r}"
