@@ -7,13 +7,31 @@ from dialogue_policy.models.emotion_model import EmotionModel
 from dialogue_policy.data.text_encoder import TextEncoder
 import pickle
 import os
+from collections import Counter
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
+TEMPERATURE = 0.7
 def select_cluster(policy_output):
-    #probs = policy_output / np.sum(policy_output)
-    #return np.random.choice(len(probs), p=probs)
-    return np.argmax(policy_output)
+    
+    logits = np.log(
+        policy_output + 1e-8
+    )
+
+    scaled = logits / TEMPERATURE
+
+    probs = np.exp(
+        scaled - np.max(scaled)
+    )
+
+    probs /= probs.sum()
+
+    return np.random.choice(
+        len(probs),
+        p = probs
+    )
+    
+
 
 def build_features(state, action_onehot):
     return np.concatenate([
@@ -38,7 +56,11 @@ def cluster_to_prompt(cluster_id):                      # cluster id -> action l
     cluster_prompt_map = {
         
         # 0
-        
+        0: """
+        Clarify unclear details.
+        Ask one concise question.
+        Focus on understanding.
+        """,
 
         # 1 "clarification"
         1: """
@@ -49,7 +71,7 @@ def cluster_to_prompt(cluster_id):                      # cluster id -> action l
         # 2
         
 
-        # 3 (매우 좋음)
+        # 3  optimistic engagement
         
 
         # 4 "narrative_elicitation"
@@ -61,20 +83,37 @@ def cluster_to_prompt(cluster_id):                      # cluster id -> action l
 
         # 5 "shared_experience"
         5: """
-        Build connection through relatable experiences.
-        Encourage mutual sharing.
+        Encourage the user to tell more of the story.
+        Expand the narrative naturally.
         """,
 
         # 6
         
 
         # 7 (위험)
-        
+        7: """
+        Offer encouragement and positive support.
+        Keep the tone uplifting.
+        """,
 
         # 8
         
+        # 9 personal_disclosure
+        9: """
+        Share a personal perspective,
+        experience, thought, or reaction.
 
-        # 9
+        Use appropriate self-disclosure
+        to build trust and connection.
+
+        The goal is to encourage
+        mutual personal sharing.
+
+        Do not dominate the conversation.
+
+        Keep the self-disclosure brief
+        and relevant to the user's topic.
+        """,
         
 
         # 10 "active_exploration"
@@ -89,23 +128,43 @@ def cluster_to_prompt(cluster_id):                      # cluster id -> action l
 
         # 12 "self_disclosure_elicitation"
         12: """
-        Invite the user to talk about their own experiences.
-        Encourage detailed personal stories.
-        Avoid giving advice too quickly.
+        Encourage personal self-disclosure.
+
+        Ask questions that help the user talk
+        about their own experiences, preferences,
+        memories, interests, and personal stories.
+
+        The goal is not to solve a problem immediately,
+        but to help the user reveal more about themselves.
         """,
 
         # 13
+        13: """
+        Show interest and keep the conversation moving.
+        Use light follow-up questions.
+        """,
         
 
         # 14 "casual_stabilization"
         14: """
-        Keep the conversation comfortable.
-        Avoid excessive questions.
-        Focus on natural continuation.
+        Relate through shared experience.
+
+        Respond as if the user's feelings or situation
+        are understandable and relatable.
+
+        Use gentle empathy and occasional references
+        to similar experiences or common human feelings.
+
+        The goal is to make the user feel understood
+        and less alone.
         """,
 
         # 15 (핵심)
-       
+        15: """
+        Acknowledge and affirm the user's experience.
+        Do not over-analyze.
+        Keep the response warm and concise.
+        """,
 
         # 16 "light_guidance"
         16: """
@@ -118,17 +177,35 @@ def cluster_to_prompt(cluster_id):                      # cluster id -> action l
 
         # 18 "emotional_exploration"
         18: """
-        Explore the user's perspective naturally.
-        Encourage them to elaborate without forcing emotional analysis.
-        Focus on understanding rather than diagnosing feelings.
+        Explore the context of the situation.
+
+        Clarify missing details and understand
+        what actually happened.
+
+        Ask focused follow-up questions about
+        people, events, actions, circumstances,
+        and relationships involved.
+
+        Do not focus primarily on emotions.
+        Focus on understanding the situation itself.
         """,
 
         # 19 "deep_reflective_continuation"
         19: """
-        Stay immersed in the user's perspective.
-        Reflect and expand their thoughts naturally.
-        Do not rush to solutions.
-        """
+        Align with the user's perspective.
+
+        Acknowledge their viewpoint and continue
+        the conversation from within their frame
+        of reference.
+
+        Do not challenge or redirect immediately.
+
+        Show that you understand how they see things
+        and gently build on their perspective.
+
+        The goal is perspective alignment and
+        reflective continuation.
+        """,
     }
 
     return cluster_prompt_map.get(
@@ -156,10 +233,74 @@ def main():
     smile_prob = 0.5
     conversation_history = []
     state_history = []
+    action_history = []
+    entropy_history = []
+    action_confidence_history = []
+    top3_history = []
 
     while True:
         user_input = input("YOU: ")
         if user_input == "exit":
+
+            print("\n===== ACTION DISTRIBUTION =====")
+
+            counts = Counter(action_history)
+            total = len(action_history)
+
+            for cid, count in sorted(
+                counts.items(),
+                key=lambda x: x[1],
+                reverse=True
+            ):
+                ratio = count / total * 100
+
+                print(
+                    f"CLUSTER {cid:2d} : "
+                    f"{count:3d} "
+                    f"({ratio:5.2f}%)"
+                )
+            
+            print("\n===== TOP3 FREQUENCY =====")
+
+            top3_counts = Counter(
+                top3_history
+            )
+
+            total_top3 = len(top3_history)
+
+            for cid, count in sorted(
+                top3_counts.items(),
+                key=lambda x: x[1],
+                reverse=True
+            ):
+                ratio = count / total_top3 * 100
+
+                print(
+                    f"CLUSTER {cid:2d} : "
+                    f"{count:3d} "
+                    f"({ratio:5.2f}%)"
+                )
+
+            if len(entropy_history) > 0:
+
+                print("\n===== ENTROPY =====")
+                print(
+                    "mean:",
+                    round(np.mean(entropy_history), 3)
+                )
+                print(
+                    "min :",
+                    round(np.min(entropy_history), 3)
+                )
+                print(
+                    "max :",
+                    round(np.max(entropy_history), 3)
+                )
+            print(
+                "\nmean confidence:",
+                round(np.mean(action_confidence_history), 3)
+            )
+            
             break
         
         valence, arousal, engagement, emotion = emotion_model.predict(user_input)
@@ -218,6 +359,16 @@ def main():
 
         cluster_id = select_cluster(policy)
         top3 = np.argsort(policy)[-3:][::-1]
+        top3_history.extend(top3.tolist())
+
+        p = policy / policy.sum()
+        entropy = -np.sum(
+            p * np.log(p + 1e-8)
+        )
+
+        action_history.append(cluster_id)
+        entropy_history.append(entropy)
+        action_confidence_history.append(float(np.max(policy)))
 
         action_onehot = np.zeros(NUM_CLUSTERS)
         action_onehot[cluster_id] = 1
@@ -255,6 +406,7 @@ def main():
             "[TOP ACTIONS]",
             [(i, round(policy[i],3)) for i in top3]
         )
+        print("[ENTROPY]", entropy)
         print(f"BOT: {response}\n")
 
         conversation_history.append(

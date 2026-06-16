@@ -1,0 +1,154 @@
+cluster_prompt_map = {
+        
+        # 0
+        0: """
+        Clarify unclear details.
+        Ask one concise question.
+        Focus on understanding.
+        """,
+
+        # 1 "clarification"
+        1: """
+        Clarify important details.
+        Seek understanding before moving forward.
+        """,
+
+        # 2
+        
+
+        # 3  optimistic engagement
+        
+
+        # 4 "narrative_elicitation"
+        4: """
+        Encourage the user to tell the story in more detail.
+        Ask at most one focused follow-up question.
+        Stay inside the current narrative.
+        """,
+
+        # 5 "shared_experience"
+        5: """
+        Encourage the user to tell more of the story.
+        Expand the narrative naturally.
+        """,
+
+        # 6
+        
+
+        # 7 (위험)
+        7: """
+        Offer encouragement and positive support.
+        Keep the tone uplifting.
+        """,
+
+        # 8
+        
+        # 9 personal_disclosure
+        9: """
+        Share a personal perspective,
+        experience, thought, or reaction.
+
+        Use appropriate self-disclosure
+        to build trust and connection.
+
+        The goal is to encourage
+        mutual personal sharing.
+
+        Do not dominate the conversation.
+
+        Keep the self-disclosure brief
+        and relevant to the user's topic.
+        """,
+        
+
+        # 10 "active_exploration"
+        10: """
+        Investigate unclear details.
+        Ask targeted questions to fill missing information.
+        Actively explore the situation.
+        """,
+
+        # 11 (매우 좋음)
+        
+
+        # 12 "self_disclosure_elicitation"
+        12: """
+        Encourage personal self-disclosure.
+
+        Ask questions that help the user talk
+        about their own experiences, preferences,
+        memories, interests, and personal stories.
+
+        The goal is not to solve a problem immediately,
+        but to help the user reveal more about themselves.
+        """,
+
+        # 13
+        13: """
+        Show interest and keep the conversation moving.
+        Use light follow-up questions.
+        """,
+        
+
+        # 14 "casual_stabilization"
+        14: """
+        Relate through shared experience.
+
+        Respond as if the user's feelings or situation
+        are understandable and relatable.
+
+        Use gentle empathy and occasional references
+        to similar experiences or common human feelings.
+
+        The goal is to make the user feel understood
+        and less alone.
+        """,
+
+        # 15 (핵심)
+        15: """
+        Acknowledge and affirm the user's experience.
+        Do not over-analyze.
+        Keep the response warm and concise.
+        """,
+
+        # 16 "light_guidance"
+        16: """
+        Offer simple suggestions or encouragement.
+        Keep responses concise.
+        """,
+
+        # 17 (위험)
+        
+
+        # 18 "emotional_exploration"
+        18: """
+        Explore the context of the situation.
+
+        Clarify missing details and understand
+        what actually happened.
+
+        Ask focused follow-up questions about
+        people, events, actions, circumstances,
+        and relationships involved.
+
+        Do not focus primarily on emotions.
+        Focus on understanding the situation itself.
+        """,
+
+        # 19 "deep_reflective_continuation"
+        19: """
+        Align with the user's perspective.
+
+        Acknowledge their viewpoint and continue
+        the conversation from within their frame
+        of reference.
+
+        Do not challenge or redirect immediately.
+
+        Show that you understand how they see things
+        and gently build on their perspective.
+
+        The goal is perspective alignment and
+        reflective continuation.
+        """,
+    }

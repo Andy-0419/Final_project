@@ -53,7 +53,7 @@ cluster_features = np.concatenate([
 ], axis=1)
 
 print("clustering...")
-cluster = ActionCluster(n_clusters=20)
+cluster = ActionCluster(n_clusters=30)
 cluster.fit(cluster_features)
 
 with open("kmeans.pkl", "wb") as f:

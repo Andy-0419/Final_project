@@ -1,6 +1,6 @@
 import pickle
 import numpy as np
-from collections import defaultdict
+from collections import defaultdict, Counter
 
 from dialogue_policy.data.dialogue_dataset import load_dialogue_pairs
 from dialogue_policy.data.text_encoder import TextEncoder
@@ -64,6 +64,51 @@ def positive_score(text):
 
     return sum(k in text for k in keywords)
 
+def has_question(text):
+    question_words = [
+        "what", "why", "how", "when", "where", "who",
+        "?", "궁금", "어떻게", "왜", "뭐", "무엇", "어떤"
+    ]
+    return any(w.lower() in text.lower() for w in question_words)
+
+
+def has_advice(text):
+    advice_words = [
+        "should", "try", "maybe", "could", "need to",
+        "해보", "하면 좋", "필요", "추천", "방법", "시도"
+    ]
+    return any(w.lower() in text.lower() for w in advice_words)
+
+
+def has_reflection(text):
+    reflection_words = [
+        "sounds like", "seems like", "feel", "felt",
+        "그랬구나", "느꼈", "마음", "생각", "힘들", "답답", "공감"
+    ]
+    return any(w.lower() in text.lower() for w in reflection_words)
+
+
+def has_validation(text):
+    validation_words = [
+        "understand", "valid", "natural", "괜찮", "당연", "이해", "그럴 수"
+    ]
+    return any(w.lower() in text.lower() for w in validation_words)
+
+
+def has_self_disclosure(text):
+    self_words = [
+        "I ", "my ", "me ", "나도", "내가", "나는", "저도", "제 생각"
+    ]
+    return any(w.lower() in text.lower() for w in self_words)
+
+
+def has_direct_answer(text):
+    answer_words = [
+        "because", "therefore", "first", "second",
+        "왜냐", "결국", "즉", "첫째", "둘째", "정리하면"
+    ]
+    return any(w.lower() in text.lower() for w in answer_words)
+
 
 print("loading kmeans...")
 with open("kmeans.pkl", "rb") as f:
@@ -72,8 +117,6 @@ with open("kmeans.pkl", "rb") as f:
 encoder = TextEncoder()
 
 triples = load_dialogue_pairs()
-
-triples = triples[:2000]
 
 dialogue_texts = [
     f"USER: {u} [SEP] BOT: {r}"
@@ -119,6 +162,22 @@ print("predicting clusters...")
 
 cluster_ids = kmeans.predict(cluster_features)
 
+centers = kmeans.cluster_centers_
+
+distances = np.zeros(len(cluster_features))
+
+cluster_counts = Counter(cluster_ids)
+
+total = len(cluster_ids)
+
+for i in range(len(cluster_features)):
+
+    cid = cluster_ids[i]
+
+    distances[i] = np.linalg.norm(
+        cluster_features[i] - centers[cid]
+    )
+
 cluster_responses = defaultdict(list)
 
 for i, (cid, (user_input, response, next_user, conv_ids)) in enumerate(
@@ -139,12 +198,25 @@ for i, (cid, (user_input, response, next_user, conv_ids)) in enumerate(
 
         "disengagement": disengagement_score(next_user),
 
-        "positive": positive_score(next_user)
+        "positive": positive_score(next_user),
+
+        "advice": has_advice(response),
+        "reflection": has_reflection(response),
+        "validation": has_validation(response),
+        "self_disclosure": has_self_disclosure(response),
+        "direct_answer": has_direct_answer(response),
+
+        "next_question": has_question(next_user),
+        "next_self_disclosure": has_self_disclosure(next_user),
+
+        "distance": distances[i],
     })
 
 print("\n===== CLUSTER ANALYSIS =====")
 
-for cid in sorted(cluster_responses.keys()):
+TARGET_CLUSTERS = [3]
+
+for cid in TARGET_CLUSTERS:                    # for cid in sorted(cluster_responses.keys()):
 
     samples = cluster_responses[cid]
 
@@ -172,6 +244,34 @@ for cid in sorted(cluster_responses.keys()):
         s["positive"] for s in samples
     ])
 
+    advice_rate = np.mean([
+    s["advice"] for s in samples
+    ])
+
+    reflection_rate = np.mean([
+        s["reflection"] for s in samples
+    ])
+
+    validation_rate = np.mean([
+        s["validation"] for s in samples
+    ])
+
+    self_disclosure_rate = np.mean([
+        s["self_disclosure"] for s in samples
+    ])
+
+    direct_answer_rate = np.mean([
+        s["direct_answer"] for s in samples
+    ])
+
+    next_question_rate = np.mean([
+        s["next_question"] for s in samples
+    ])
+
+    next_self_disclosure_rate = np.mean([
+        s["next_self_disclosure"] for s in samples
+    ])
+
     print(f"\n--- CLUSTER {cid} ---")
 
     print(f"response length : {avg_response_len:.2f}")
@@ -185,8 +285,70 @@ for cid in sorted(cluster_responses.keys()):
 
     print(f"positive score  : {avg_positive:.2f}")
 
-    for s in cluster_responses[cid][:10]:
+    print(f"advice rate      : {advice_rate:.2f}")
+    print(f"reflection rate  : {reflection_rate:.2f}")
+    print(f"validation rate  : {validation_rate:.2f}")
+    print(f"self disclosure  : {self_disclosure_rate:.2f}")
+    print(f"direct answer    : {direct_answer_rate:.2f}")
 
-        print(f"\nUSER: {s['user']}")
+    print(f"next question    : {next_question_rate:.2f}")
+    print(f"next disclosure  : {next_self_disclosure_rate:.2f}")
+
+    sorted_samples = sorted(
+    cluster_responses[cid],
+    key=lambda x: x["distance"]
+    )
+
+    print("\n=== MOST CENTRAL ===")
+
+    for s in sorted_samples[:10]:
+
+        print(f"\nDIST : {s['distance']:.3f}")
+        print(f"USER: {s['user']}")
         print(f"BOT : {s['response']}")
         print(f"NEXT USER : {s['next_user']}")
+
+    print("\n=== MOST PERIPHERAL ===")
+
+    for s in sorted_samples[-10:]:
+
+        print(f"\nDIST : {s['distance']:.3f}")
+        print(f"USER: {s['user']}")
+        print(f"BOT : {s['response']}")
+        print(f"NEXT USER : {s['next_user']}")
+
+# ==============================
+'''
+print("\n===== CLUSTER COUNTS =====")
+
+for cid, count in sorted(cluster_counts.items()):
+    print(f"CLUSTER {cid:2d} : {count}")
+
+print("\n===== CLUSTER DISTRIBUTION =====")
+
+for cid, count in sorted(cluster_counts.items()):
+
+    ratio = count / total * 100
+
+    print(
+        f"CLUSTER {cid:2d} : "
+        f"{count:5d} "
+        f"({ratio:5.2f}%)"
+    )
+
+print("\n===== CLUSTER RANKING =====")
+
+for cid, count in sorted(
+    cluster_counts.items(),
+    key=lambda x: x[1],
+    reverse=True
+):
+
+    ratio = count / total * 100
+
+    print(
+        f"CLUSTER {cid:2d} : "
+        f"{count:5d} "
+        f"({ratio:5.2f}%)"
+    )
+    '''
