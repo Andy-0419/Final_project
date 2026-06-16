@@ -8,7 +8,7 @@ from dialogue_policy.data.action_clustering import ActionCluster
 
 encoder = TextEncoder()
 
-with open("triples.pkl", "rb") as f:
+with open("/content/triples.pkl", "rb") as f:
     triples = pickle.load(f)
 print("loaded triples: ", len(triples))
 
