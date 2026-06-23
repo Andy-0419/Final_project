@@ -358,11 +358,11 @@ def main():
     print(" Chat started (type 'exit' to quit)\n")
 
     # model load
-    NUM_CLUSTERS = 20
-    model = build_full_model(input_dim=788, num_actions=NUM_CLUSTERS)
+    NUM_CLUSTERS = 30
+    model = build_full_model(input_dim=798, num_actions=NUM_CLUSTERS)
     model.load_weights("model_weights.weights.h5")
 
-    with open("kmeans.pkl", "rb") as f:
+    with open("kmeans_persona.pkl", "rb") as f:
         kmeans = pickle.load(f)                    # cluster 추후 불러와야 함.
 
     emotion_model = EmotionModel()

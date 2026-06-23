@@ -6,6 +6,8 @@ from dialogue_policy.models.emotion_model import EmotionModel
 import pickle
 from tqdm import tqdm
 
+NUM_CLUSTERS = 30
+
 def build_dataset_v2():
     encoder = TextEncoder()
 
@@ -22,7 +24,7 @@ def build_dataset_v2():
     X = []
     y_policy = []
 
-    prev_action = np.zeros(20)
+    prev_action = np.zeros(NUM_CLUSTERS)
     prev_user_emb = np.zeros(384)
     last_conv_id = None
 
@@ -74,7 +76,7 @@ def build_dataset_v2():
 
         if last_conv_id is None or conv_id != last_conv_id:
             prev_user_emb = np.zeros(384)
-            prev_action = np.zeros(20)
+            prev_action = np.zeros(NUM_CLUSTERS)
 
         if i % 500 == 0:
             print(f"progress: {i}/{len(triples)}")
@@ -85,7 +87,7 @@ def build_dataset_v2():
         # cluster prediction
         cluster_id = cluster_ids[i]
 
-        action_onehot = np.zeros(20)
+        action_onehot = np.zeros(NUM_CLUSTERS)
         action_onehot[cluster_id] = 1
 
         # feature

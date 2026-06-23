@@ -5,8 +5,8 @@ from dialogue_policy.data.dataset_builderV2 import build_dataset_v2
 import os
 from tensorflow.keras.callbacks import ModelCheckpoint
 
-num_actions = 20
-input_dim = 788
+num_actions = 30
+input_dim = 798
 
 model = build_full_model(input_dim, num_actions)
 

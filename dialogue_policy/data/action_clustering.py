@@ -4,7 +4,7 @@ import numpy as np
 
 
 class ActionCluster:
-    def __init__(self, n_clusters=20):
+    def __init__(self, n_clusters=30):
         #self.encoder = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
         self.kmeans = KMeans(n_clusters=n_clusters, random_state=42)
 
