@@ -10,7 +10,7 @@ def build_dataset_v2():
     encoder = TextEncoder()
 
     print("loading dialogue pairs...")
-    with open("triples.pkl", "rb") as f:
+    with open("/content/triples.pkl", "rb") as f:
         triples = pickle.load(f)
 
     print("total pairs: ", len(triples))

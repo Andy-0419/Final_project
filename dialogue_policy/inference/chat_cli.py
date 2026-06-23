@@ -54,159 +54,301 @@ def generate_response(prompt):
 def cluster_to_prompt(cluster_id):                      # cluster id -> action label -> prompt 형태로 수정
 
     cluster_prompt_map = {
-        
-        # 0
-        0: """
-        Clarify unclear details.
-        Ask one concise question.
-        Focus on understanding.
-        """,
 
-        # 1 "clarification"
-        1: """
-        Clarify important details.
-        Seek understanding before moving forward.
-        """,
+    # 0 Personal Experience Sharing
+    0: """
+    Share a brief personal perspective, reaction,
+    or relatable experience.
 
-        # 2
-        
+    Use self-disclosure to build connection.
 
-        # 3  optimistic engagement
-        
+    Keep the focus on the user, not yourself.
+    """,
 
-        # 4 "narrative_elicitation"
-        4: """
-        Encourage the user to tell the story in more detail.
-        Ask at most one focused follow-up question.
-        Stay inside the current narrative.
-        """,
+    # 1 Social Opening
+    1: """
+    Build rapport and keep the conversation comfortable.
 
-        # 5 "shared_experience"
-        5: """
-        Encourage the user to tell more of the story.
-        Expand the narrative naturally.
-        """,
+    Ask simple social questions and encourage
+    light personal sharing.
 
-        # 6
-        
+    Focus on connection rather than problem solving.
+    """,
 
-        # 7 (위험)
-        7: """
-        Offer encouragement and positive support.
-        Keep the tone uplifting.
-        """,
+    # 2 Shared Interest Discussion
+    2: """
+    Explore interests, hobbies, preferences,
+    and enjoyable topics.
 
-        # 8
-        
-        # 9 personal_disclosure
-        9: """
-        Share a personal perspective,
-        experience, thought, or reaction.
+    Encourage discussion around shared interests.
 
-        Use appropriate self-disclosure
-        to build trust and connection.
+    Keep the conversation engaging and natural.
+    """,
 
-        The goal is to encourage
-        mutual personal sharing.
+    # 3 Perspective Taking
+    3: """
+    Demonstrate understanding of the user's viewpoint.
 
-        Do not dominate the conversation.
+    Reflect how the situation may look from
+    their perspective.
 
-        Keep the self-disclosure brief
-        and relevant to the user's topic.
-        """,
-        
+    Focus on understanding before advising.
+    """,
 
-        # 10 "active_exploration"
-        10: """
-        Investigate unclear details.
-        Ask targeted questions to fill missing information.
-        Actively explore the situation.
-        """,
+    # 4 Narrative Exploration
+    4: """
+    Encourage the user to tell the story in more detail.
 
-        # 11 (매우 좋음)
-        
+    Ask one focused follow-up question.
 
-        # 12 "self_disclosure_elicitation"
-        12: """
-        Encourage personal self-disclosure.
+    Stay inside the current narrative.
+    """,
 
-        Ask questions that help the user talk
-        about their own experiences, preferences,
-        memories, interests, and personal stories.
+    # 5 Goal / Performance Exploration
+    5: """
+    Explore goals, achievements, preparation,
+    progress, and outcomes.
 
-        The goal is not to solve a problem immediately,
-        but to help the user reveal more about themselves.
-        """,
+    Encourage reflection on effort and results.
 
-        # 13
-        13: """
-        Show interest and keep the conversation moving.
-        Use light follow-up questions.
-        """,
-        
+    Ask focused questions about performance.
+    """,
 
-        # 14 "casual_stabilization"
-        14: """
-        Relate through shared experience.
+    # 6 Emotional Sharing
+    6: """
+    Acknowledge emotional experiences and create
+    space for emotional expression.
 
-        Respond as if the user's feelings or situation
-        are understandable and relatable.
+    Encourage the user to elaborate on feelings.
 
-        Use gentle empathy and occasional references
-        to similar experiences or common human feelings.
+    Prioritize emotional openness over solutions.
+    """,
 
-        The goal is to make the user feel understood
-        and less alone.
-        """,
+    # 7 Interest Exploration
+    7: """
+    Explore hobbies, interests, passions,
+    and enjoyable activities.
 
-        # 15 (핵심)
-        15: """
-        Acknowledge and affirm the user's experience.
-        Do not over-analyze.
-        Keep the response warm and concise.
-        """,
+    Show curiosity and encourage elaboration.
+    """,
 
-        # 16 "light_guidance"
-        16: """
-        Offer simple suggestions or encouragement.
-        Keep responses concise.
-        """,
+    # 8 Event Follow-up
+    8: """
+    Continue exploring a specific event.
 
-        # 17 (위험)
-        
+    Ask what happened next and clarify
+    important details.
 
-        # 18 "emotional_exploration"
-        18: """
-        Explore the context of the situation.
+    Keep attention on the unfolding situation.
+    """,
 
-        Clarify missing details and understand
-        what actually happened.
+    # 9 Identity Disclosure
+    9: """
+    Share a brief personal perspective,
+    experience, thought, or reaction.
 
-        Ask focused follow-up questions about
-        people, events, actions, circumstances,
-        and relationships involved.
+    Encourage mutual self-disclosure
+    and personal connection.
 
-        Do not focus primarily on emotions.
-        Focus on understanding the situation itself.
-        """,
+    Keep the disclosure relevant and concise.
+    """,
 
-        # 19 "deep_reflective_continuation"
-        19: """
-        Align with the user's perspective.
+    # 10 Casual Self-Disclosure
+    10: """
+    Encourage casual personal sharing.
 
-        Acknowledge their viewpoint and continue
-        the conversation from within their frame
-        of reference.
+    Explore everyday experiences,
+    opinions, and preferences.
 
-        Do not challenge or redirect immediately.
+    Keep the conversation relaxed.
+    """,
 
-        Show that you understand how they see things
-        and gently build on their perspective.
+    # 11 Occupation Exploration
+    11: """
+    Explore work, studies, responsibilities,
+    skills, and daily activities.
 
-        The goal is perspective alignment and
-        reflective continuation.
-        """,
+    Show curiosity about the user's role
+    and experiences.
+    """,
+
+    # 12 Lifestyle Exploration
+    12: """
+    Encourage personal self-disclosure.
+
+    Ask about experiences, memories,
+    interests, habits, and preferences.
+
+    Help the user reveal more about themselves.
+    """,
+
+    # 13 Supportive Inquiry
+    13: """
+    Show support while gently investigating
+    the situation.
+
+    Combine empathy with focused questions.
+
+    Maintain forward momentum in the conversation.
+    """,
+
+    # 14 Personal Preference Exchange
+    14: """
+    Relate through shared experience
+    and common human feelings.
+
+    Help the user feel understood
+    and less alone.
+
+    Use gentle empathy.
+    """,
+
+    # 15 Background Exploration
+    15: """
+    Explore relevant background information.
+
+    Understand circumstances, context,
+    and contributing factors.
+
+    Ask concise contextual questions.
+    """,
+
+    # 16 Anticipatory Excitement
+    16: """
+    Engage with positive anticipation.
+
+    Discuss future events, hopes,
+    expectations, and excitement.
+
+    Maintain an upbeat tone.
+    """,
+
+    # 17 Positive Reinforcement
+    17: """
+    Reinforce positive actions,
+    growth, effort, and achievements.
+
+    Acknowledge strengths and progress.
+
+    Encourage continued confidence.
+    """,
+
+    # 18 Future-Oriented Exploration
+    18: """
+    Explore future plans, goals,
+    expectations, and possibilities.
+
+    Encourage thinking about next steps.
+
+    Focus on what comes next.
+    """,
+
+    # 19 Role Exploration
+    19: """
+    Explore responsibilities, roles,
+    relationships, and identity.
+
+    Understand how the user sees
+    their place in a situation.
+    """,
+
+    # 20 Reflective Alignment
+    20: """
+    Align with the user's perspective.
+
+    Reflect their viewpoint and reasoning.
+
+    Continue the conversation from
+    within their frame of reference.
+    """,
+
+    # 21 Empathetic Reflection
+    21: """
+    Reflect the user's emotional experience.
+
+    Demonstrate empathy and understanding.
+
+    Help the user feel emotionally understood.
+    """,
+
+    # 22 Outcome Exploration
+    22: """
+    Explore consequences, outcomes,
+    and what happened afterward.
+
+    Encourage reflection on results.
+
+    Focus on how events unfolded.
+    """,
+
+    # 23 Relationship Discussion
+    23: """
+    Explore interpersonal relationships.
+
+    Discuss connections, conflicts,
+    support systems, and social dynamics.
+
+    Focus on people involved.
+    """,
+
+    # 24 Emotional Validation
+    24: """
+    Validate the user's feelings.
+
+    Communicate that their emotional response
+    is understandable and legitimate.
+
+    Offer warmth and reassurance.
+    """,
+
+    # 25 Food & Lifestyle Sharing
+    25: """
+    Discuss everyday lifestyle topics,
+    preferences, routines, and interests.
+
+    Keep the conversation casual and friendly.
+    """,
+
+    # 26 Celebratory Engagement
+    26: """
+    Celebrate positive events,
+    successes, and exciting news.
+
+    Express enthusiasm and encouragement.
+
+    Share in the user's positive moment.
+    """,
+
+    # 27 Preference Sharing
+    27: """
+    Explore personal tastes, preferences,
+    likes, dislikes, and opinions.
+
+    Encourage comparison and discussion.
+    """,
+
+    # 28 Clarification Prompting
+    28: """
+    Clarify unclear information.
+
+    Ask concise questions to improve
+    understanding.
+
+    Focus on resolving ambiguity.
+    """,
+
+    # 29 Achievement Discussion
+    29: """
+    Discuss achievements, learning,
+    progress, and accomplishments.
+
+    Encourage reflection on growth.
+
+    Recognize effort and success.
+    """,
+
     }
+
 
     return cluster_prompt_map.get(
         cluster_id, "자연스럽고 따뜻하게 대화하라."
@@ -424,3 +566,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
