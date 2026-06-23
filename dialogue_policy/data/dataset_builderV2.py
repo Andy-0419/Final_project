@@ -16,7 +16,7 @@ def build_dataset_v2():
     print("total pairs: ", len(triples))
 
     print("loading kmeans.pkl...")
-    with open("kmeans.pkl", "rb") as f:
+    with open("kmeans_persona.pkl", "rb") as f:
         kmeans = pickle.load(f)
     
     X = []
