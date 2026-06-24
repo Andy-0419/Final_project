@@ -230,9 +230,9 @@ for i, (cid, (user_input, response, next_user, conv_ids)) in enumerate(
 
 print("\n===== CLUSTER ANALYSIS =====")
 
-TARGET_CLUSTERS = [3]
+TARGET_CLUSTERS = [3, 10, 17, 21, 23, 28]
 
-for cid in sorted(cluster_responses.keys()):                    #  for cid in TARGET_CLUSTERS:
+for cid in TARGET_CLUSTERS:                    #   for cid in sorted(cluster_responses.keys()):  
 
     samples = cluster_responses[cid]
 
