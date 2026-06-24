@@ -2,6 +2,22 @@ from datasets import load_dataset
 from collections import defaultdict
 from itertools import count
 import pickle
+import re
+
+def parse_cmv_conversation(text, conv_id):
+    turns = []
+
+    pattern = r"### (Human|Assistant):"
+    parts = re.split(pattern, text)
+
+    for i in range(1, len(parts), 2):
+        speaker = parts[i]
+        utterance = parts[i + 1].strip()
+
+        if len(utterance) > 0:
+            turns.append(utterance)
+    
+    return build_triples_from_conversation(turns, conv_id)
 
 def build_triples_from_conversation(
     utterances,
@@ -113,6 +129,36 @@ def load_empathethic_dialogues():
     print("sample:", triples[:3])
     
     return triples
+
+def load_cmv(max_conversation=None):
+    dataset = load_dataset("Siddish/change-my-view-subreddit-cleaned")
+
+    triples = []
+    conv_counter = 0
+
+    split = "train"
+
+    for row in dataset[split]:
+        if max_conversation is not None and conv_counter >= max_conversation:
+            break
+
+        text = None
+
+        for key in row.keys():
+            if isinstance(row[key], str) and "### Human:" in row[key]:
+                text = row[key]
+                break
+        
+        if text is None:
+            continue
+
+        conv_id = f"cmv_{conv_counter}"
+        triples.extend(parse_cmv_conversation(text, conv_id))
+
+        conv_counter += 1
+
+    print("cmv triples:", len(triples))
+    return triples
             
 
 def load_dialogue_pairs():
@@ -120,9 +166,11 @@ def load_dialogue_pairs():
 
     empathethic_triples = load_empathethic_dialogues()
     persona_triples = load_personachat(max_conversation=3000)
+    cmv_triples = load_cmv(max_conversation=3000)
 
     triples.extend(empathethic_triples)
     triples.extend(persona_triples)
+    triples.extend(cmv_triples)
 
     print(
         "empathethic:",
@@ -132,6 +180,11 @@ def load_dialogue_pairs():
     print(
         "persona:",
         len(persona_triples)
+    )
+
+    print(
+        "cmv:",
+        len(cmv_triples)
     )
 
     print(
