@@ -10,6 +10,7 @@ import numpy as np
 import json
 from sklearn.cluster import KMeans
 from dialogue_policy.data.cluster_metrics import evaluate_clustering
+from sklearn.preprocessing import normalize
 
 representataion = DialogueRepresentation()
 JSONL_PATH = "dialogue_policy/data/processed/esconv_interactions.jsonl"
@@ -35,21 +36,22 @@ def load_strategy_labels(
 
     return np.array(strategies)
 
-#X_train = representataion.response_only(
-#    "dialogue_policy/data/processed/esconv_interactions.jsonl",
-#    split="train"
-#)
+X_train = representataion.joint_context_response(
+    "dialogue_policy/data/processed/esconv_interactions.jsonl",
+    split="train"
+)
 
-#np.save("dialogue_policy/data/embeddings/r0_response_train.npy", X_train)
-#print("X_train saved")
+np.save("dialogue_policy/data/embeddings/r1_context_train.npy", X_train)
+print("X_train saved")
 
 
 def main():
     K_VALUES = [8, 12, 16, 20, 24, 30]
 
     X_train = np.load(
-    "dialogue_policy/data/embeddings/r0_response_train.npy"
+    "dialogue_policy/data/embeddings/r1_context_train.npy"
     )
+
 
     strategy_train = load_strategy_labels(
         JSONL_PATH,
