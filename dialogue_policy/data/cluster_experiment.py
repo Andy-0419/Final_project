@@ -36,12 +36,14 @@ def load_strategy_labels(
 
     return np.array(strategies)
 
-X_train = representataion.joint_context_response(
+X_train = representataion.separate_context_response(
     "dialogue_policy/data/processed/esconv_interactions.jsonl",
     split="train"
 )
 
-np.save("dialogue_policy/data/embeddings/r1_context_train.npy", X_train)
+print(X_train.shape)
+
+np.save("dialogue_policy/data/embeddings/r2_separate_train.npy", X_train)
 print("X_train saved")
 
 
@@ -49,7 +51,7 @@ def main():
     K_VALUES = [8, 12, 16, 20, 24, 30]
 
     X_train = np.load(
-    "dialogue_policy/data/embeddings/r1_context_train.npy"
+    "dialogue_policy/data/embeddings/r2_separate_train.npy"
     )
 
 

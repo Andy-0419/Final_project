@@ -101,10 +101,6 @@ class DialogueRepresentation:
         print(f"[Representataion] split={split}")
         print(f"[Representataion] joint samples={len(joint_texts)}")
 
-        print(joint_texts[0])
-        print()
-        print(joint_texts[1])
-
         embeddings = self.encoder.model.encode(
             joint_texts,
             batch_size=batch_size,
@@ -113,3 +109,82 @@ class DialogueRepresentation:
         )
 
         return embeddings.astype(np.float32)
+
+    def separate_context_response(
+        self,
+        jsonl_path: str,
+        split: str = "train",
+        batch_size: int = 64,
+    ) -> np.ndarray:
+
+        context_texts = []
+        responses = []
+
+        with open(jsonl_path, "r", encoding="utf-8") as f:
+            for line in f:
+                sample = json.loads(line)
+
+                if sample["split"] != split:
+                    continue
+
+                context = sample["context"]
+                response = sample["agent_response"]
+
+                context_lines = []
+
+                for turn in context:
+                    role = turn["role"]
+                    text = turn["text"]
+
+                    if role == "user":
+                        speaker = "USER"
+                    elif role == "agent":
+                        speaker = "AGENT"
+                    else:
+                        speaker = role.upper()
+
+                    context_lines.append(
+                        f"{speaker}: {text}"
+                    )
+
+                context_text = "\n".join(context_lines)
+
+                context_texts.append(context_text)
+                responses.append(response)
+
+        if not context_texts:
+            raise ValueError(
+                f"No samples found for split='{split}'"
+            )
+
+        assert len(context_texts) == len(responses)
+
+        print(f"[Representation] split={split}")
+        print(
+            f"[Representation] separate samples="
+            f"{len(context_texts)}"
+        )
+
+        context_embeddings = self.encoder.model.encode(
+            context_texts,
+            batch_size=batch_size,
+            show_progress_bar=True,
+            convert_to_numpy=True
+        )
+
+        response_embeddings = self.encoder.model.encode(
+            responses,
+            batch_size=batch_size,
+            show_progress_bar=True,
+            convert_to_numpy=True
+        )
+
+        embeddings = np.concatenate(
+            [
+                context_embeddings,
+                response_embeddings,
+            ],
+            axis=1,
+        )
+
+        return embeddings

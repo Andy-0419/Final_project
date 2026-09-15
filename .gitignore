@@ -16,6 +16,7 @@ __pycache__/
 
 # Logs
 *.log
+*.txt
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
