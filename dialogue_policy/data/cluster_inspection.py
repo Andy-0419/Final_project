@@ -10,6 +10,8 @@ JSONL_PATH = "dialogue_policy/data/processed/esconv_interactions.jsonl"
 R0_EMBEDDING_PATH = "dialogue_policy/data/embeddings/r0_response_train.npy"
 R1_EMBEDDING_PATH = "dialogue_policy/data/embeddings/r1_context_train.npy"
 R2_EMBEDDING_PATH = "dialogue_policy/data/embeddings/r2_separate_train.npy"
+R3_H_EMBEDDING_PATH = "dialogue_policy/data/embeddings/r3_h_train.npy"
+R3_Z_EMBEDDING_PATH = "dialogue_policy/data/embeddings/r3_z_train.npy"
 
 def load_samples(
     jsonl_path: str,
@@ -219,12 +221,12 @@ def main():
         R0_EMBEDDING_PATH
     )
 
-    X_r1 = np.load(
-        R1_EMBEDDING_PATH
+    X_r3_z = np.load(
+        R3_Z_EMBEDDING_PATH
     )
 
-    X_r2 = np.load(
-        R2_EMBEDDING_PATH
+    X_r3_h = np.load(
+        R3_H_EMBEDDING_PATH
     )
 
     print(
@@ -239,38 +241,32 @@ def main():
 
     print(
         "R1:",
-        X_r1.shape
+        X_r3_z.shape
     )
 
     print(
         "R2:",
-        X_r2.shape
+        X_r3_h.shape
     )
 
     # R0 대표 후보
+    
+
+    # R3_z 대표 후보
     inspect_clusters(
-        X=X_r0,
+        X=X_r3_z,
         samples=samples,
-        k=20,
-        representation_name="R0",
+        k=8,
+        representation_name="R3_z",
         top_n=5
     )
 
-    # R1 대표 후보
+    # R3_h 대표 후보
     inspect_clusters(
-        X=X_r1,
+        X=X_r3_h,
         samples=samples,
         k=8,
-        representation_name="R1",
-        top_n=5
-    )
-
-    # R2 대표 후보
-    inspect_clusters(
-        X=X_r2,
-        samples=samples,
-        k=8,
-        representation_name="R2",
+        representation_name="R3_h",
         top_n=5
     )
     log_file.close()
