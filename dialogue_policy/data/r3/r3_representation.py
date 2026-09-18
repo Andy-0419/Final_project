@@ -292,8 +292,8 @@ def extract_r3_representations(
 
     for split in (
         "train",
-        "val",
-        "test",
+        #"val",
+        #"test",
     ):
         responses = responses_by_split[split]
 
@@ -311,8 +311,8 @@ def extract_r3_representations(
             max_length=max_length,
         )
 
-        h_path = output_dir / f"r3_h_{split}.npy"
-        z_path = output_dir / f"r3_z_{split}.npy"
+        h_path = output_dir / f"r3_c_h_{split}.npy"
+        z_path = output_dir / f"r3_c_z_{split}.npy"
 
         np.save(
             h_path,

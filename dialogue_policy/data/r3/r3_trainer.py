@@ -69,10 +69,12 @@ class R3TrainConfig:
     weight_decay: float = 1e-2
     temperature: float = 0.07
     gradient_clip_norm: float | None = 1.0
+    train_encoder: bool = True
+    num_unfrozen_layers: int = 2
 
     seed: int = 42
     checkpoint_dir: str = "dialogue_policy/data/r3/checkpoints"
-    checkpoint_name: str = "r3_best.pt"
+    checkpoint_name: str = "r3_c_best.pt"
 
 
 class R3BatchCollator:
@@ -421,6 +423,8 @@ def train_r3(
             projection_dim=config.projection_dim,
             projection_hidden_dim=config.projection_hidden_dim,
             projection_dropout=config.projection_dropout,
+            train_encoder=config.train_encoder,
+            num_unfrozen_layer=config.num_unfrozen_layers
         )
 
     model.to(device)
