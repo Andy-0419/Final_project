@@ -118,7 +118,7 @@ def evaluate_simcse_loss(
         tokens = model.tokenize(
             responses,
             device=device,
-            max_lenth=MAX_LENGTH
+            max_length=MAX_LENGTH
         )
 
         _, z1 = model(**tokens)
