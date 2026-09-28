@@ -1,8 +1,34 @@
+from __future__ import annotations
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from transformers import AutoModel, AutoTokenizer
+
+class ProjectionHead(nn.Module):
+
+    def __init__(
+        self,
+        input_dim: int,
+        projection_dim: int = 128,
+        hidden_dim: int | None = None,
+        dropout: float = 0.0,
+    ):
+        super().__init__()
+
+        if hidden_dim is None:
+            hidden_dim = input_dim
+
+        self.net = nn.Sequential(
+            nn.Linear(input_dim, hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, projection_dim)
+        )
+
+    def forward(self, x):
+        return self.net(x)
 
 class R4Encoder(nn.Module):
 
@@ -10,6 +36,8 @@ class R4Encoder(nn.Module):
         self,
         model_name="sentence-transformers/all-MiniLM-L6-v2",
         projection_dim=128,
+        projection_hidden_dim: int | None = None,
+        projection_dropout: float = 0.0,
     ):
         super().__init__()
 
@@ -18,10 +46,11 @@ class R4Encoder(nn.Module):
 
         hidden_dim = self.encoder.config.hidden_size
 
-        self.projector = nn.Sequential(
-            nn.Linear(hidden_dim, hidden_dim),
-            nn.ReLU(),
-            nn.Linear(hidden_dim, projection_dim)
+        self.projector = ProjectionHead(
+            input_dim=hidden_dim,
+            projection_dim=projection_dim,
+            hidden_dim=projection_hidden_dim,
+            dropout=projection_dropout
         )
 
     def mean_pooling(self, token_embeddings, attention_mask):
@@ -54,13 +83,20 @@ class R4Encoder(nn.Module):
 
         outputs = self.encoder(**encoder_kwargs)
 
-        h = self.mean_pooling(
+        h_raw = self.mean_pooling(
             outputs.last_hidden_state,
             attention_mask
         )
 
-        z = self.projector(h)
-        z = F.normalize(z, p=2, dim=-1)
+        h = F.normalize(
+            h_raw,
+            p=2,
+            dim=-1
+        )
+
+
+        z_raw = self.projector(h)
+        z = F.normalize(z_raw, p=2, dim=-1)
 
         return h, z
 
@@ -81,7 +117,7 @@ class R4Encoder(nn.Module):
 
     def set_encoder_trainable(
         self,
-        num_unfrozen_layers=3
+        num_unfrozen_layers=6
     ):
         for param in self.encoder.parameters():
             param.requires_grad = False

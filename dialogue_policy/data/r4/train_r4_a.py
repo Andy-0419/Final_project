@@ -178,7 +178,11 @@ def main():
     # Model
     # ========================================
 
-    model = R4Encoder()
+    model = R4Encoder(
+        projection_dim=128,
+        projection_hidden_dim=None,
+        projection_dropout=0.0,
+    )
 
     model.set_encoder_trainable(
         num_unfrozen_layers=NUM_UNFROZEN_LAYERS
