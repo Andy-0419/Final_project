@@ -55,7 +55,7 @@ def main():
     K_VALUES = [8, 12, 16, 20, 24, 30]
 
     X_train = np.load(
-    "dialogue_policy/data/embeddings/r3_z_train.npy"
+    "dialogue_policy/data/embeddings/r3_d_z_train.npy"
     )
 
 
@@ -71,7 +71,7 @@ def main():
     )
 
     print_representation_metrics(rep_metrics)
-'''
+
     for k in K_VALUES:
         print (f"\n====== K = {k} ======")
 
@@ -120,7 +120,7 @@ def main():
             f"~ "
             f"{metrics['max_cluster_size']}"
         )
-'''
+
 
 if __name__ == "__main__":
     main()

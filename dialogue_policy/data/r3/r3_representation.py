@@ -34,7 +34,7 @@ from dialogue_policy.data.r3.model import (
 
 
 DEFAULT_CHECKPOINT = (
-    "dialogue_policy/data/r3/checkpoints/r3_best.pt"
+    "dialogue_policy/data/r3/checkpoints/r3_d_best.pt"
 )
 
 DEFAULT_JSONL = (

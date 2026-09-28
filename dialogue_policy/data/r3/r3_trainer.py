@@ -70,11 +70,11 @@ class R3TrainConfig:
     temperature: float = 0.07
     gradient_clip_norm: float | None = 1.0
     train_encoder: bool = True
-    num_unfrozen_layers: int = 2
+    num_unfrozen_layers: int = 6
 
     seed: int = 42
     checkpoint_dir: str = "dialogue_policy/data/r3/checkpoints"
-    checkpoint_name: str = "r3_c_best.pt"
+    checkpoint_name: str = "r3_d_best.pt"
 
 
 class R3BatchCollator:
