@@ -55,7 +55,7 @@ def main():
     K_VALUES = [8, 12, 16, 20, 24, 30]
 
     X_train = np.load(
-    "dialogue_policy/data/embeddings/r3_d_z_train.npy"
+    "dialogue_policy/data/embeddings/r4_a_train_z.npy"
     )
 
 

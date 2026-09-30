@@ -1,0 +1,309 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, Dataset
+from tqdm import tqdm
+
+from dialogue_policy.data.r4.model import R4Encoder
+
+JSONL_PATH = Path(
+    "dialogue_policy/data/processed/esconv_interactions.jsonl"
+)
+
+CHECKPOINT_PATH = Path(
+    "dialogue_policy/data/r4/checkpoints/r4_a_best.pt"
+)
+
+OUTPUT_DIR = Path(
+    "dialogue_policy/data/embeddings"
+)
+
+BATCH_SIZE = 64
+MAX_LENGTH = 256
+
+SPLITS = (
+    "train",
+    #"val",
+    #"test",
+)
+
+
+class R4RepresentationDataset(Dataset):
+
+    def __init__(
+        self,
+        jsonl_path: str | Path,
+        split: str,
+    ):
+        self.jsonl_path = Path(jsonl_path)
+        self.split = split
+
+        if not self.jsonl_path.exists():
+            raise FileNotFoundError(
+                f"Dataset not found: {self.jsonl_path}"
+            )
+
+        self.responses = self._load_responses()
+
+        if not self.responses:
+            raise ValueError(
+                f"No samples found for split='{split}'"
+            )
+
+    def _load_responses(self):
+
+        responses = []
+
+        with self.jsonl_path.open(
+            "r",
+            encoding="utf-8",
+        ) as f:
+
+            for line_number, line in enumerate(
+                f,
+                start=1,
+            ):
+
+                if not line.strip():
+                    continue
+
+                sample = json.loads(line)
+
+                if sample.get("split") != self.split:
+                    continue
+
+                response = str(
+                    sample.get(
+                        "agent_response",
+                        "",
+                    )
+                ).strip()
+
+                if not response:
+                    raise ValueError(
+                        "Empty agent_response found at "
+                        f"line={line_number}, "
+                        f"split='{self.split}'"
+                    )
+
+                responses.append(response)
+
+        return responses
+
+    def __len__(self):
+        return len(self.responses)
+
+    def __getitem__(self, idx):
+        return self.responses[idx]
+
+
+def load_model(
+    checkpoint_path: str | Path,
+    device: torch.device,
+):
+
+    checkpoint_path = Path(
+        checkpoint_path
+    )
+
+    if not checkpoint_path.exists():
+        raise FileNotFoundError(
+            f"Checkpoint not found: {checkpoint_path}"
+        )
+
+    checkpoint = torch.load(
+        checkpoint_path,
+        map_location=device,
+    )
+
+    model = R4Encoder(
+        projection_dim=128,
+        projection_hidden_dim=None,
+        projection_dropout=0.0,
+    )
+
+    model.load_state_dict(
+        checkpoint["model_state_dict"]
+    )
+
+    model.to(device)
+
+    # Dropout OFF for deterministic extraction.
+    model.eval()
+
+    print(
+        "checkpoint epoch   :",
+        checkpoint.get("epoch"),
+    )
+
+    print(
+        "checkpoint val_loss:",
+        checkpoint.get("val_loss"),
+    )
+
+    return model
+
+
+@torch.no_grad()
+def extract_representations(
+    model,
+    loader,
+    device,
+):
+    model.eval()
+
+    h_batches = []
+    z_batches = []
+
+    for responses in tqdm(
+        loader,
+        desc="Extracting"
+    ):
+
+        tokens = model.tokenize(
+            responses,
+            device=device,
+            max_length=MAX_LENGTH
+        )
+
+        h, z = model(**tokens)
+
+        h_batches.append(h.cpu().numpy())
+
+        z_batches.append(z.cpu().numpy())
+
+    h_embeddings = np.concatenate(
+        h_batches,
+        axis=0
+    )
+
+    z_embeddings = np.concatenate(
+        z_batches,
+        axis=0
+    )
+
+    return (h_embeddings, z_embeddings)
+
+
+def extract_split(
+    model,
+    split,
+    device,
+):
+
+    dataset = R4RepresentationDataset(
+        jsonl_path=JSONL_PATH,
+        split=split,
+    )
+
+    loader = DataLoader(
+        dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+        drop_last=False,
+    )
+
+    print()
+    print(
+        f"===== split: {split} ====="
+    )
+
+    print(
+        "samples:",
+        len(dataset),
+    )
+
+    h, z = extract_representations(
+        model=model,
+        loader=loader,
+        device=device,
+    )
+
+    print(
+        "h shape:",
+        h.shape,
+    )
+
+    print(
+        "z shape:",
+        z.shape,
+    )
+
+    return h, z
+
+def main():
+
+    device = torch.device(
+        "cuda"
+        if torch.cuda.is_available()
+        else "cpu"
+    )
+
+    print(
+        "===== R4-A REPRESENTATION EXTRACTION ====="
+    )
+
+    print("device     :", device)
+    print("jsonl      :", JSONL_PATH)
+    print("checkpoint :", CHECKPOINT_PATH)
+
+    OUTPUT_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    model = load_model(
+        checkpoint_path=CHECKPOINT_PATH,
+        device=device,
+    )
+
+    for split in SPLITS:
+
+        h, z = extract_split(
+            model=model,
+            split=split,
+            device=device,
+        )
+
+        h_path = (
+            OUTPUT_DIR
+            / f"r4_a_{split}_h.npy"
+        )
+
+        z_path = (
+            OUTPUT_DIR
+            / f"r4_a_{split}_z.npy"
+        )
+
+        np.save(
+            h_path,
+            h,
+        )
+
+        np.save(
+            z_path,
+            z,
+        )
+
+        print(
+            "saved:",
+            h_path,
+        )
+
+        print(
+            "saved:",
+            z_path,
+        )
+
+    print()
+    print(
+        "===== EXTRACTION FINISHED ====="
+    )
+
+
+if __name__ == "__main__":
+    main()
