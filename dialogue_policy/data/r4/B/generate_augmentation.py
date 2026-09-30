@@ -29,6 +29,8 @@ SPLITS = (
 MAX_INPUT_LENGTH = 256
 MAX_OUTPUT_LENGTH = 256
 
+BATCH_SIZE = 16
+
 SEED = 42
 
 def set_seed(seed: int):
@@ -115,20 +117,20 @@ class T5Paraphraser:
         self.model.eval()
 
     @torch.no_grad()
-    def paraphrase(
+    def paraphrase_batch(
         self,
-        sentence: str,
-    ) -> str:
+        sentences: list[str],
+    ) -> list[str]:
 
-        text = (
-            "paraphrase: "
-            + sentence
-            + " </s>"
-        )
+        texts = [
+            "paraphrase: " + sentence + " </s>"
+            for sentence in sentences
+        ]
 
         encoded = self.tokenizer(
-            text,
+            texts,
             return_tensors="pt",
+            padding=True,
             truncation=True,
             max_length=MAX_INPUT_LENGTH,
         )
@@ -138,23 +140,25 @@ class T5Paraphraser:
             for k, v in encoded.items()
         }
 
-        output = self.model.generate(
+        outputs = self.model.generate(
             **encoded,
             max_length=MAX_OUTPUT_LENGTH,
             do_sample=True,
             top_k=120,
             top_p=0.95,
             num_return_sequences=1,
-            early_stopping=True,
         )
 
-        paraphrase = self.tokenizer.decode(
-            output[0],
+        paraphrases = self.tokenizer.batch_decode(
+            outputs,
             skip_special_tokens=True,
             clean_up_tokenization_spaces=True,
         )
 
-        return paraphrase.strip()
+        return [
+            text.strip()
+            for text in paraphrases
+        ]
 
 
 
