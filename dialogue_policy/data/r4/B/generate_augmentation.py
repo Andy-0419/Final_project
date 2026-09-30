@@ -187,52 +187,80 @@ def generate_split(
     skipped_identical = 0
     failed = 0
 
-    for sample in tqdm(
-        samples,
+    for start_idx in tqdm(
+        range(0, len(samples), BATCH_SIZE),
         desc=f"Paraphrasing {split}",
     ):
 
-        original = sample["response"]
+        batch_samples = samples[
+            start_idx:start_idx + BATCH_SIZE
+        ]
+
+        originals = [
+            sample["response"]
+            for sample in batch_samples
+        ]
 
         try:
-            augmented = (
-                paraphraser.paraphrase(original)
+            augmented_batch = (
+                paraphraser.paraphrase_batch(
+                    originals
+                )
             )
 
         except Exception as e:
+
             print()
             print(
-                "Generation failed:",
-                sample["conv_id"],
-                sample["turn_id"],
-                e,
+                f"Batch generation failed "
+                f"at index={start_idx}: {e}"
             )
 
-            failed += 1
+            failed += len(batch_samples)
             continue
 
-        if not augmented:
-            failed += 1
+        # 혹시 generation 결과 개수가 맞지 않는 경우 방어
+        if len(augmented_batch) != len(batch_samples):
+
+            print()
+            print(
+                f"Batch size mismatch at "
+                f"index={start_idx}: "
+                f"expected={len(batch_samples)}, "
+                f"got={len(augmented_batch)}"
+            )
+
+            failed += len(batch_samples)
             continue
 
-        if (
-            original.strip().lower()
-            == augmented.strip().lower()
+        for sample, original, augmented in zip(
+            batch_samples,
+            originals,
+            augmented_batch,
         ):
-            skipped_identical += 1
-            continue
 
-        pair = AugmentedPair(
-            dataset=sample["dataset"],
-            conv_id=sample["conv_id"],
-            turn_id=sample["turn_id"],
-            split=sample["split"],
-            original_response=original,
-            augmented_response=augmented,
-            augmentation_type="paraphrase",
-        )
+            if not augmented:
+                failed += 1
+                continue
 
-        pairs.append(pair)
+            if (
+                original.strip().lower()
+                == augmented.strip().lower()
+            ):
+                skipped_identical += 1
+                continue
+
+            pair = AugmentedPair(
+                dataset=sample["dataset"],
+                conv_id=sample["conv_id"],
+                turn_id=sample["turn_id"],
+                split=sample["split"],
+                original_response=original,
+                augmented_response=augmented,
+                augmentation_type="paraphrase",
+            )
+
+            pairs.append(pair)
 
     print()
     print(
