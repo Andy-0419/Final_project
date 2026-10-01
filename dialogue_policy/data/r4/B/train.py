@@ -52,8 +52,8 @@ NUM_UNFROZEN_LAYERS = 6
 GRADIENT_CLIP_NORM = 1.0
 
 CHECKPOINT_PATH = Path(
-    "dialogue_policy/data/r4/B/"
-    "checkpoints/r4_b_best.pt"
+    "/content/drive/MyDrive/Final_project/"
+    "dialogue_policy/data/r4/B/checkpoints"
 )
 
 
