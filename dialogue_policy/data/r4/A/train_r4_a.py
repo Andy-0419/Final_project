@@ -5,9 +5,9 @@ from torch.utils.data import DataLoader
 import math
 from tqdm import tqdm
 
-from dialogue_policy.data.r4.dataset import build_r4_datasets
-from dialogue_policy.data.r4.model import R4Encoder
-from dialogue_policy.data.r4.loss import SimCSELoss
+from dialogue_policy.data.r4.A.dataset import build_r4_datasets
+from dialogue_policy.data.r4.A.model import R4Encoder
+from dialogue_policy.data.r4.A.loss import SimCSELoss
 
 BATCH_SIZE = 32
 EPOCHS = 5

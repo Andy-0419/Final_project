@@ -8,7 +8,7 @@ import torch
 from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
-from dialogue_policy.data.r4.model import R4Encoder
+from dialogue_policy.data.r4.A.model import R4Encoder
 
 JSONL_PATH = Path(
     "dialogue_policy/data/processed/esconv_interactions.jsonl"
