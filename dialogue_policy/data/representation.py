@@ -188,3 +188,96 @@ class DialogueRepresentation:
         )
 
         return embeddings
+
+    def delta_context_response(
+        self,
+        jsonl_path: str,
+        split: str = "train",
+        batch_size: int = 64
+    ) -> np.ndarray:
+
+        context_texts = []
+        responses = []
+
+        with open(jsonl_path, "r", encoding="utf-8") as f:
+            for line in f:
+                sample = json.loads(line)
+
+                if sample["split"] != split:
+                    continue
+
+                context = sample["context"]
+                response = sample["agent_response"]
+
+                context_lines = []
+
+                for turn in context:
+                    role = turn["role"]
+                    text = turn["text"]
+
+                    if role == "user":
+                        speaker = "USER"
+                    elif role == "agent":
+                        speaker = "AGENT"
+                    else:
+                        speaker = role.upper()
+
+                    context_lines.append(
+                        f"{speaker}: {text}"
+                    )
+
+                context_text = "\n".join(context_lines)
+
+                context_texts.append(context_text)
+                responses.append(response)
+
+        if not context_texts:
+            raise ValueError(
+                f"No samples found for split='{split}'"
+            )
+
+        assert len(context_texts) == len(responses)
+
+        print(f"[Representation] split={split}")
+        print(
+            f"[Representation] delta samples="
+            f"{len(context_texts)}"
+        )
+
+        context_embeddings = self.encoder.model.encode(
+            context_texts,
+            batch_size=batch_size,
+            show_progress_bar=True,
+            convert_to_numpy=True,
+        )
+
+        response_embeddings = self.encoder.model.encode(
+            responses,
+            batch_size=batch_size,
+            show_progress_bar=True,
+            convert_to_numpy=True,
+        )
+
+        # Context -> Response direction
+        delta_embeddings = (
+            response_embeddings - context_embeddings
+        )
+
+        # L2 normalization
+        norms = np.linalg.norm(
+            delta_embeddings,
+            axis=1,
+            keepdims=True,
+        )
+
+        delta_embeddings = (
+            delta_embeddings
+            / np.clip(norms, 1e-12, None)
+        )
+
+        print(
+            "[Representation] delta shape=",
+            delta_embeddings.shape,
+        )
+
+        return delta_embeddings.astype(np.float32)

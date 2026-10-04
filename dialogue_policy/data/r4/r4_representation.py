@@ -7,15 +7,16 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
+from transformers import AutoTokenizer
 
-from dialogue_policy.data.r4.A.model import R4Encoder
+from dialogue_policy.data.r4.model import R4Encoder
 
 JSONL_PATH = Path(
     "dialogue_policy/data/processed/esconv_interactions.jsonl"
 )
 
 CHECKPOINT_PATH = Path(
-    "dialogue_policy/data/r4/checkpoints/r4_a_best.pt"
+    "dialogue_policy/data/r4/B/checkpoints/r4_b_best.pt"
 )
 
 OUTPUT_DIR = Path(
@@ -118,16 +119,32 @@ def load_model(
     checkpoint = torch.load(
         checkpoint_path,
         map_location=device,
+        weights_only=False,
+    )
+
+    config = checkpoint.get(
+        "config",
+        {}
     )
 
     model = R4Encoder(
-        projection_dim=128,
-        projection_hidden_dim=None,
-        projection_dropout=0.0,
+        model_name=config.get(
+            "model_name",
+            "sentence-transformers/all-MiniLM-L6-v2"
+        ),
+        projection_dim=config.get(
+            "projection_dim",
+            128,
+        ),
+        projection_dropout=config.get(
+            "projection_dropout",
+            0.0,
+        ),
     )
 
     model.load_state_dict(
-        checkpoint["model_state_dict"]
+        checkpoint["model_state_dict"],
+        strict=True
     )
 
     model.to(device)
@@ -145,12 +162,18 @@ def load_model(
         checkpoint.get("val_loss"),
     )
 
-    return model
+    print(
+        "experiment         :",
+        config.get("experiment"),
+    )
+
+    return model, config
 
 
 @torch.no_grad()
 def extract_representations(
     model,
+    tokenizer,
     loader,
     device,
 ):
@@ -164,11 +187,23 @@ def extract_representations(
         desc="Extracting"
     ):
 
-        tokens = model.tokenize(
-            responses,
-            device=device,
-            max_length=MAX_LENGTH
+        tokens = tokenizer(
+            list(responses),
+            padding=True,
+            truncation=True,
+            max_length=MAX_LENGTH,
+            return_tensors="pt",
         )
+
+        tokens = {
+            key: value.to(device)
+            for key, value in tokens.items()
+            if key in {
+                "input_ids",
+                "attention_mask",
+                "token_type_ids",
+            }
+        }
 
         h, z = model(**tokens)
 
@@ -191,6 +226,7 @@ def extract_representations(
 
 def extract_split(
     model,
+    tokenizer,
     split,
     device,
 ):
@@ -219,6 +255,7 @@ def extract_split(
 
     h, z = extract_representations(
         model=model,
+        tokenizer=tokenizer,
         loader=loader,
         device=device,
     )
@@ -244,7 +281,7 @@ def main():
     )
 
     print(
-        "===== R4-A REPRESENTATION EXTRACTION ====="
+        "===== R4-B REPRESENTATION EXTRACTION ====="
     )
 
     print("device     :", device)
@@ -256,27 +293,35 @@ def main():
         exist_ok=True,
     )
 
-    model = load_model(
+    model, config = load_model(
         checkpoint_path=CHECKPOINT_PATH,
         device=device,
+    )
+
+    tokenizer = AutoTokenizer.from_pretrained(
+        config.get(
+            "model_name",
+            "sentence-transformers/all-MiniLM-L6-v2",
+        )
     )
 
     for split in SPLITS:
 
         h, z = extract_split(
             model=model,
+            tokenizer=tokenizer,
             split=split,
             device=device,
         )
 
         h_path = (
             OUTPUT_DIR
-            / f"r4_a_{split}_h.npy"
+            / f"r4_b_{split}_h.npy"
         )
 
         z_path = (
             OUTPUT_DIR
-            / f"r4_a_{split}_z.npy"
+            / f"r4_b_{split}_z.npy"
         )
 
         np.save(
