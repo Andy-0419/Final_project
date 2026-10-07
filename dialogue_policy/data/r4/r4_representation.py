@@ -16,7 +16,7 @@ JSONL_PATH = Path(
 )
 
 CHECKPOINT_PATH = Path(
-    "dialogue_policy/data/r4/B/checkpoints/r4_b_best.pt"
+    "dialogue_policy/data/r4/C/checkpoints/r4_c_best.pt"
 )
 
 OUTPUT_DIR = Path(
@@ -281,7 +281,7 @@ def main():
     )
 
     print(
-        "===== R4-B REPRESENTATION EXTRACTION ====="
+        "===== R4-C REPRESENTATION EXTRACTION ====="
     )
 
     print("device     :", device)
@@ -316,12 +316,12 @@ def main():
 
         h_path = (
             OUTPUT_DIR
-            / f"r4_b_{split}_h.npy"
+            / f"r4_c_{split}_h.npy"
         )
 
         z_path = (
             OUTPUT_DIR
-            / f"r4_b_{split}_z.npy"
+            / f"r4_c_{split}_z.npy"
         )
 
         np.save(
