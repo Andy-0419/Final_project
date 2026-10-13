@@ -141,7 +141,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', type=Path, default=Path('dialogue_policy/data/processed/esconv_interactions.jsonl'))
     parser.add_argument('--checkpoint', type=Path, default=Path('/content/drive/MyDrive/Final_project/dataset/data/models/valence/weighted/best.pt'))
-    parser.add_argument('--output-dir', type=Path, default=Path('dataset/check/logs/esconv_valence'))
+    parser.add_argument('--output-dir', type=Path, default=Path('/content/drive/MyDrive/Final_project/dataset/check/logs/esconv_valence'))
     parser.add_argument('--split', default='train')
     parser.add_argument('--batch-size', type=int, default=64)
     parser.add_argument('--sample-size', type=int, default=15)
