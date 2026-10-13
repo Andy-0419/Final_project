@@ -153,7 +153,7 @@ def train_variant(args, variant, train_ds, dev_loader, test_loader, collator, de
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--data-dir', default='dataset/data/reactions/emowoz')
+    parser.add_argument('--data-dir', default='dataset/data/reaction/emowoz')
     parser.add_argument('--output-dir', default='/content/drive/MyDrive/Final_project/dataset/data/models/valence')
     parser.add_argument('--model-id', default=MODEL_ID)
     parser.add_argument('--variant', choices=['standard', 'weighted', 'both'], default='both')
