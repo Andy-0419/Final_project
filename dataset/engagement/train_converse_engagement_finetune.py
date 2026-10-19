@@ -177,7 +177,7 @@ def main():
         }
         return metrics, all_pred
 
-    tag = f"e{args.unfreeze_layers}_alpha_{args.weight_alpha:g}".replace(".", "p")
+    tag = f"e{args.unfreeze_layers}_alpha_{str(args.weight_alpha).replace('.', 'p')}_seed_{args.seed}"
     model_dir.mkdir(parents=True, exist_ok=True)
     ckpt = model_dir / f"engagement_{tag}_best.pt"
     best = -1.0
