@@ -19,6 +19,8 @@ __pycache__/
 *.txt
 *.json
 *.jsonl
+*.csv
+*.md
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
@@ -39,6 +41,7 @@ venv/
 #data/
 datasets/
 img_align_celeba/
+*.gz
 
 # Model weights 저장 폴더
 #models_weight/
