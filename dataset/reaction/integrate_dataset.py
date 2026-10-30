@@ -2,6 +2,10 @@
 
 Run from project root: python -m dataset.reaction.integrate_dataset --dataset esconv --input PATH
 Use --dataset emowoz --input DIR for EmoWOZ. The output path is overridable.
+New rows use canonical train/val/test names (dev/validation -> val), retaining
+metadata.original_split when renamed. Existing rows are skipped by sample key;
+use dataset.check.normalize_reaction_splits to migrate an existing JSONL without
+recomputing labels or reversing previous cleaning/split assignments.
 """
 from __future__ import annotations
 import argparse
@@ -11,6 +15,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 from dataset.reaction.integration_schema import InteractionRecord, IntegratedReactionRecord
+from dataset.reaction.split_policy import normalize_record_split
 
 from dataset.parsers.esconv import parse_esconv
 from dataset.parsers.failed_esconv import parse_failed_esconv
@@ -135,6 +140,7 @@ def integrate_dataset(dataset: str, input_path: str | Path,
                 'feedback': item.get('feedback'),
                 'metadata': item.get('metadata') or {},
             })
+            row = normalize_record_split(row)
             _validate_integrated(row)
             # Flush every row so interrupted runs are resumable.
             f.write(json.dumps(row, ensure_ascii=False) + '\n')

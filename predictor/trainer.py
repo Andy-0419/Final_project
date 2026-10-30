@@ -129,17 +129,29 @@ def fit_predictor(model, train_batches, val_batches, *, epochs=50, lr=3e-4,
     model.to(device)
     optimizer = build_optimizer(model, lr=lr, weight_decay=weight_decay)
     callbacks = TrainingCallbacks(output_dir, patience=patience, lr_patience=lr_patience)
+
     for epoch in range(1, epochs + 1):
         train_metrics = run_epoch(model, train_batches, optimizer=optimizer, device=device,
                                   weights=weights, expansion_loss=expansion_loss,
                                   grad_clip_norm=grad_clip_norm)
         val_metrics = run_epoch(model, val_batches, device=device, weights=weights,
                                 expansion_loss=expansion_loss)
+        
+        for task in ["expansion", "question", "termination", "engagement", "valence"]:
+            print(
+                task,
+                "train:", round(train_metrics[f"{task}_loss"], 4),
+                "val:", round(val_metrics[f"{task}_loss"], 4),
+            )
+
         print(f'Epoch {epoch:03d} | train {train_metrics["loss"]:.4f} | '
               f'val {val_metrics["loss"]:.4f} | lr {optimizer.param_groups[0]["lr"]:.2e}')
+        print("\n")
+        
         stop = callbacks.on_epoch_end(epoch, train_metrics, val_metrics,
                                       model, optimizer, config or {})
         train_batches.on_epoch_end()
+
         if stop:
             print(f'Early stopping; best epoch {callbacks.best_epoch}')
             break

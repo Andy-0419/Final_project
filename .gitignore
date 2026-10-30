@@ -9,6 +9,7 @@ __pycache__/
 *.ckpt
 *.pkl
 *.npy
+*.npz
 
 # PyTorch (혹시 나중 대비)
 *.pt

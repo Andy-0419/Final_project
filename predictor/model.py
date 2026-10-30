@@ -1,6 +1,7 @@
 """Keras 3 multi-task Residual MLP. Encoder embeddings are computed externally.
 
 Set KERAS_BACKEND=torch (or tensorflow/jax if installed) before importing keras.
+$env:KERAS_BACKEND = "torch"
 """
 from dataclasses import dataclass
 import keras

@@ -10,6 +10,7 @@ import json
 import math
 from collections import Counter, defaultdict
 from pathlib import Path
+from dataset.reaction.split_policy import normalize_split
 
 TARGETS = ('expansion', 'question', 'termination', 'valence', 'engagement')
 SPLITS = {'train', 'val', 'dev', 'test', 'excluded'}
@@ -89,7 +90,7 @@ def main():
                     expected = expected_splits.get((str(source_dataset), conv_id))
                     if expected is None:
                         issue(errors, line_no, f'EmoWOZ dialogue absent from original split: {source_dataset}/{conv_id}')
-                    elif expected != split:
+                    elif split not in (expected, normalize_split(expected)):
                         issue(errors, line_no, f'EmoWOZ split mismatch: {split!r} != {expected!r}')
 
             current = row.get('current_user')
