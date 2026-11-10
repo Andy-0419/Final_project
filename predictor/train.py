@@ -1,6 +1,7 @@
 """Run: python -m predictor.train --dataset ... --context-npz ... --action-npz ...
 
 Run from Final_project root. Set KERAS_BACKEND=torch before Keras import.
+$env:KERAS_BACKEND = "torch"
 Embeddings are produced separately by frozen R0/R3/R4 encoders.
 """
 from __future__ import annotations
@@ -28,7 +29,7 @@ def main():
     parser.add_argument('--lr', type=float, default=3e-4)
     parser.add_argument('--weight-decay', type=float, default=1e-2)
     parser.add_argument('--patience', type=int, default=8)
-    parser.add_argument('--num-blocks', type=int, default=1)
+    parser.add_argument('--num-blocks', type=int, default=6)
     parser.add_argument('--d-model', type=int, default=256)
     parser.add_argument('--d-ff', type=int, default=512)
     parser.add_argument('--dropout', type=float, default=0.1)
@@ -62,6 +63,7 @@ def main():
                           d_model=args.d_model, d_ff=args.d_ff,
                           num_blocks=args.num_blocks, dropout=args.dropout)
     model = build_predictor(cfg, context_only=(action is None))
+    print(model.count_params())
     settings = vars(args).copy()
     settings['model'] = vars(cfg)
     out = Path(args.output_dir)
