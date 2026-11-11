@@ -10,6 +10,7 @@ __pycache__/
 *.pkl
 *.npy
 *.npz
+*.joblib
 
 # PyTorch (혹시 나중 대비)
 *.pt
@@ -22,6 +23,7 @@ __pycache__/
 *.jsonl
 *.csv
 *.md
+*.png
 
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints/
@@ -53,3 +55,8 @@ img_align_celeba/
 
 # api key
 .env
+logs/conversations/
+/end_to_end/assets/context_encoder/
+/demo_bundle*/
+/demo_wheels/
+/.venv-demo/
