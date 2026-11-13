@@ -101,7 +101,7 @@ class PromptTests(unittest.TestCase):
         a=build_prompt(h)
         b=build_prompt(h,2,FakePipeline.metadata,{})
         self.assertEqual(a['messages'][1:],b['messages'][1:])
-        self.assertEqual(a['messages'][0]['content'],b['messages'][0]['content'].split('\n\n参考資料')[0])
+        self.assertTrue(b['messages'][0]['content'].startswith(a['messages'][0]['content']+'\n\n'))
         self.assertTrue(b['representatives_missing'])
         self.assertEqual(len(build_prompt(h,max_history_messages=1)['messages']),2)
 

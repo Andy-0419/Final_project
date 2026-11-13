@@ -60,3 +60,4 @@ logs/conversations/
 /demo_bundle*/
 /demo_wheels/
 /.venv-demo/
+/.venv-dashboard/

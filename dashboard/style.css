@@ -1,0 +1,71 @@
+:root { color-scheme: dark; }
+body, .gradio-container { background: #0b1018 !important; }
+.gradio-container { max-width: 1540px !important; margin: auto !important; padding: 26px 32px 16px !important; font-family: Inter, 'Segoe UI', 'Malgun Gothic', sans-serif !important; }
+#dashboard-header { display:flex; justify-content:space-between; align-items:center; padding: 0 2px 23px; border-bottom:1px solid #26303e; margin-bottom:20px; }
+.brand-tag, .eyebrow, .panel-kicker { font-size:10px; font-weight:650; letter-spacing:2px; color:#a2afc1; }
+.brand-tag { color:#78d7c3; margin-bottom:8px; }
+#dashboard-header h1 { font-size:27px; font-weight:620; letter-spacing:2px; color:#eef3fa; margin:0; line-height:1.2; }
+#dashboard-header p { font-size:12px; color:#8594a9; margin:8px 0 0; }
+.system-tag { color:#9fb1c6; background:#121c29; border:1px solid #29374b; border-radius:24px; padding:9px 14px; font-size:11px; }
+.system-tag span { color:#78d7c3; margin-right:6px; }
+#main-grid { gap:24px !important; align-items:stretch !important; }
+#conversation-panel, #inspector { background:#101824; border:1px solid #263345; border-radius:15px; padding:20px; }
+#conversation-panel { min-height:660px; flex-wrap:nowrap !important; }
+.panel-title { display:flex; align-items:center; justify-content:space-between; padding-bottom:14px; }
+.panel-title h3 { color:#e7eef8; font-size:14px; font-weight:550; margin:0; }
+.panel-title span { color:#7b8ba1; font-size:10px; letter-spacing:1px; }
+#chat { background:#101824 !important; border:0 !important; box-shadow:none !important; }
+#chat .message { font-size:14px; line-height:1.8; border-radius:13px !important; }
+#chat .user { background:#193b3b !important; color:#e2f4ef !important; }
+#chat .bot { background:#192333 !important; color:#d7e0ee !important; }
+#chat .placeholder { color:#8e9eb3; }
+.chat-empty { text-align:center; padding:80px 15px; }
+.chat-empty strong { display:block; color:#c2cddd; font-size:22px; font-weight:450; margin-bottom:12px; }
+.chat-empty p { color:#788a9f; font-size:13px; line-height:1.9; }
+#composer { gap:10px; align-items:stretch; padding-top:14px; border-top:1px solid #263345; }
+#message-input { background:#0e1520; border-color:#304052 !important; }
+#send-btn { background:#79d3bf !important; color:#092820 !important; font-weight:650; border-color:#79d3bf !important; }
+#clear-btn { color:#91a1b7; font-size:12px; }
+.turn-status { margin-top:10px; padding:10px 2px; color:#8b9cb1; font-size:12px; line-height:1.65; min-height:36px; }
+.turn-status.busy { color:#92d8c9; }
+#inspector { height:calc(100vh - 210px); min-height:660px; max-height:920px; overflow-y:auto; overflow-x:hidden; flex-direction:column !important; flex-wrap:nowrap !important; gap:6px !important; }
+#inspector > * { flex:0 0 auto !important; min-width:0; width:100%; }
+.selected-card { padding:14px; border:1px solid #365d58; background:linear-gradient(120deg,#162e32,#15202d); border-radius:11px; }
+.eyebrow { display:flex; justify-content:space-between; color:#80cbbb; font-size:9px; letter-spacing:1.3px; }
+.eyebrow span { color:#a4b9ca; letter-spacing:.4px; }
+.selection-line { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:12px 0 14px; }
+.selection-line h2 { margin:0; font-size:31px; font-weight:570; color:#eaf7f3; letter-spacing:-1px; }
+.reward-number { text-align:right; }
+.reward-number small { display:block; color:#90a8b7; font-size:8px; letter-spacing:1px; }
+.reward-number strong { color:#88dfc7; font-size:23px; font-weight:550; font-variant-numeric:tabular-nums; }
+.interpretation { border-top:1px solid #304953; padding-top:12px; }
+.interpretation small { color:#8ca5b3; font-size:10px; }
+.interpretation p { margin:5px 0 0; color:#c7d9df; font-size:12px; line-height:1.65; }
+.empty-card h2 { color:#adbecd; font-size:25px; font-weight:450; margin:16px 0 8px; }
+.empty-card p, .empty-reactions { color:#7f93a8; font-size:12px; line-height:1.8; }
+.empty-reactions { padding:45px 0; text-align:center; }
+.section-heading { color:#92a4ba; font-size:10px; letter-spacing:1.8px; margin:14px 0 8px; font-weight:650; }
+.reaction-group { padding:7px 0; border-bottom:1px solid #263143; }
+.reaction-group p { color:#72869e; font-size:10px; margin:6px 0 0; line-height:1.5; }
+.reaction-heading { display:flex; justify-content:space-between; color:#cfdaea; font-size:12px; }
+.reaction-heading strong { font-size:18px; font-variant-numeric:tabular-nums; color:#d4dfef; }
+.reaction-group h4 { color:#d2ddec; font-size:12px; font-weight:550; display:flex; justify-content:space-between; margin:0 0 7px; }
+.reaction-group h4 small { font-size:9px; color:#687d96; font-weight:400; }
+.probability-row { margin-top:7px; }
+.probability-label { display:flex; justify-content:space-between; font-size:11px; color:#95a5bb; margin-bottom:5px; }
+.probability-label strong { color:#b9c7da; font-weight:450; font-variant-numeric:tabular-nums; }
+.probability-track { height:4px; background:#233044; border-radius:5px; overflow:hidden; }
+.probability-fill { height:100%; background:#759bcb; border-radius:5px; }
+.probability-fill.termination { background:#a28eb5; }
+.probability-fill.engagement { background:#70c6b3; }
+.probability-fill.valence { background:#a49ada; }
+.strongest .probability-label span, .strongest .probability-label strong { color:#d9e8f3; }
+.ranking-table { width:100%; border-collapse:collapse; font-size:12px; }
+.ranking-table th { font-size:9px; color:#71869f; text-align:left; font-weight:500; padding:8px 0; border-bottom:1px solid #2a374a; }
+.ranking-table td { padding:8px 0; color:#b3c3d8; border-bottom:1px solid #1e2a3b; }
+.ranking-table td:first-child { color:#6d829f; width:42px; }
+.ranking-table th:last-child, .ranking-table td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+.ranking-empty { font-size:12px; color:#73869e; }
+.dashboard-note { color:#60778f; font-size:10px; margin-top:13px; line-height:1.7; }
+footer { display:none !important; }
+@media (max-width:800px) { .gradio-container {padding:18px 13px !important;} #dashboard-header h1 {font-size:20px;} .system-tag {display:none;} #inspector {height:auto;max-height:none;min-height:0;} #conversation-panel {min-height:560px;} }

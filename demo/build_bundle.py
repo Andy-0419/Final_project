@@ -29,11 +29,15 @@ ASSETS=[DEFAULT_CHECKPOINT,'end_to_end/assets/action_bank_k16_vectors.npy',
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output-dir',default='demo_bundle')
+    parser.add_argument('--dashboard',action='store_true',help='Also include the Gradio UI and its standalone runtime lock')
     args=parser.parse_args()
     destination=resolve(args.output_dir)
     if destination.exists() and any(destination.iterdir()):
         raise FileExistsError('Refusing to overwrite an existing demo directory; choose a new --output-dir')
     paths=[Path(folder)/name for folder,names in CODE.items() for name in names]+[Path(p) for p in ASSETS]
+    if args.dashboard:
+        paths += [Path('dashboard')/name for name in ('__init__.py','app.py','service.py','views.py','style.css','requirements.txt','README.md')]
+        paths += [Path('requirements-dashboard.txt')]
     encoder=ROOT/'end_to_end/assets/context_encoder'
     if not (encoder/'encoder_manifest.json').is_file():
         raise FileNotFoundError('Run demo/prepare_encoder.py first')

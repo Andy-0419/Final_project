@@ -9,7 +9,12 @@ class ConversationRunner:
         self.representatives=representatives
         self.context_config=context_config or ContextConfig()
 
-    def respond(self,session,text=None,show_prompt=False):
+    def respond(self,session,text=None,show_prompt=False,on_policy=None):
+        """Run one turn; optional observer exposes the existing decision before LLM generation.
+
+        CLI callers retain the same default execution and return schema. The
+        observer must not change the decision/context or perform model inference.
+        """
         if text is not None and not session.add_user(text): return None
         if session.pending is None: raise ValueError('No pending turn to generate')
         try:
@@ -27,6 +32,8 @@ class ConversationRunner:
             if show_prompt:
                 import json
                 print(json.dumps(prompt['messages'],ensure_ascii=False,indent=2))
+            if on_policy is not None:
+                on_policy(decision,context_info)
             response=self.generator.generate_response(prompt['messages'])
             metadata={**context_info,'context_used':serialized,'selected_action_id':decision['selected_action_id'],
                       'action_mode':decision['action_mode'],'reward':decision['selected_reward'],
