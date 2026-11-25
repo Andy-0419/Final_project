@@ -38,10 +38,8 @@ def policy_panels(decision,metadata):
     ranked=decision['ranked_actions']
     if len(ranked)!=16 or ranked[0]['action_id']!=action:
         raise ValueError('Unexpected original Policy ranking contract')
-    label=metadata[action].get('label_for_humans_only','해석 자료 없음')
     selected=f'''<section class="selected-card"><div class="eyebrow">SELECTED ACTION <span>Rank 1 / 16</span></div>
-<div class="selection-line"><h2>Cluster {action:02d}</h2><div class="reward-number"><small>FINAL REWARD</small><strong>{decision['selected_reward']:.6f}</strong></div></div>
-<div class="interpretation"><small>Cluster Interpretation · 사후 분석</small><p>{escape(label)}</p></div></section>'''
+<div class="selection-line"><h2>Cluster {action:02d}</h2><div class="reward-number"><small>FINAL REWARD</small><strong>{decision['selected_reward']:.6f}</strong></div></div></section>'''
     rows=''.join(f'<tr><td>#{a["rank"]}</td><td>Cluster {a["action_id"]:02d}</td><td>{a["reward"]:.6f}</td></tr>' for a in ranked[1:5])
     ranking='<table class="ranking-table"><thead><tr><th>Rank</th><th>Cluster</th><th>Reward</th></tr></thead><tbody>'+rows+'</tbody></table>'
     return selected,reaction_html(decision['selected_reaction_prediction']),ranking

@@ -85,6 +85,8 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('session_end',closed_log.read_text(encoding='utf-8'))
 
     def test_api_failure_then_retry_preserves_one_user(self):
+        representatives=['Actual representative one','Actual representative two','Actual representative three']
+        self.service.runner.representatives={15:representatives}
         self.generator.fail=True
         failed=list(self.service.stream(self.token,'retry this'))[-1]
         self.assertEqual(len(failed['history']),1)
@@ -99,6 +101,13 @@ class DashboardTests(unittest.TestCase):
         events=[json.loads(line) for line in session.log_path.read_text(encoding='utf-8').splitlines()]
         self.assertEqual(sum(e['event']=='user_message' for e in events),1)
         self.assertEqual(sum(e['event']=='error' for e in events),1)
+        request=next(e for e in events if e['event']=='generation_request')
+        self.assertEqual(request['cluster_interpretation']['label_for_humans_only'],'Interpretation 15')
+        self.assertEqual(request['representative_responses'],representatives)
+        system_prompt=self.generator.calls[-1][0]['content']
+        self.assertIn('Interpretation 15',system_prompt)
+        for response in representatives:
+            self.assertIn(response,system_prompt)
 
     def test_duplicate_send_and_clear_blocked_while_busy(self):
         stream=self.service.stream(self.token,'once')
@@ -117,6 +126,11 @@ class DashboardTests(unittest.TestCase):
                   *prediction['engagement_probabilities'],*prediction['valence_probabilities']]:
             self.assertIn(f'{p*100:.2f}%',reactions)
         self.assertIn(f"{decision['selected_reward']:.6f}",selected)
+        self.assertIn(f"Cluster {decision['selected_action_id']:02d}",selected)
+        self.assertIn('Rank 1 / 16',selected)
+        self.assertNotIn('Cluster Interpretation',selected)
+        self.assertNotIn('class="interpretation"',selected)
+        self.assertNotIn('Interpretation '+str(decision['selected_action_id']),selected)
         self.assertEqual(reactions.count('role="progressbar"'),8)
         self.assertNotIn('contributions',ranking)
         for action in decision['ranked_actions'][1:5]:
@@ -124,7 +138,7 @@ class DashboardTests(unittest.TestCase):
             self.assertIn(f"{action['reward']:.6f}",ranking)
         metadata=dict(self.pipeline.metadata)
         metadata[decision['selected_action_id']]=dict(label_for_humans_only='<script>untrusted</script>')
-        self.assertNotIn('<script>',policy_panels(decision,metadata)[0])
+        self.assertEqual((selected,reactions,ranking),policy_panels(decision,metadata))
 
     def test_exit_has_no_fake_assistant(self):
         result=list(self.service.stream(self.token,'/exit'))[-1]
